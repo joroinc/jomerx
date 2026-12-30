@@ -157,29 +157,37 @@ async def exchange_code_for_token(shop: str, code: str) -> str:
 
 
 async def exchange_id_token_for_offline_token(shop: str, id_token: str) -> str:
-    """Shopify-managed installation Token Exchange (converts embedded session JWT into offline token)."""
+    """Shopify-managed installation Token Exchange (converts embedded session JWT into offline token).
+
+    Tries expiring=1 first (mandatory for 2025/2026 Dev Dashboard apps), then falls back to legacy non-expiring.
+    """
+    base_payload = {
+        "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+        "client_id": os.getenv("SHOPIFY_API_KEY", "").strip(),
+        "client_secret": os.getenv("SHOPIFY_API_SECRET", "").strip(),
+        "subject_token": id_token,
+        "subject_token_type": "urn:ietf:params:oauth:token-type:id_token",
+        "requested_token_type": "urn:shopify:params:oauth:token-type:offline-access-token",
+    }
+    last_err = ""
     async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.post(
-            f"https://{shop}/admin/oauth/access_token",
-            headers={
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Accept": "application/json",
-            },
-            data={
-                "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
-                "client_id": os.getenv("SHOPIFY_API_KEY", ""),
-                "client_secret": os.getenv("SHOPIFY_API_SECRET", ""),
-                "subject_token": id_token,
-                "subject_token_type": "urn:ietf:params:oauth:token-type:id_token",
-                "requested_token_type": "urn:shopify:params:oauth:token-type:offline-access-token",
-            },
-        )
-        if resp.status_code != 200:
-            raise RuntimeError(f"Shopify Token Exchange HTTP {resp.status_code}: {resp.text[:300]}")
-        data = resp.json()
-        if not data.get("access_token"):
-            raise RuntimeError(f"Missing access_token in response: {data}")
-        return str(data["access_token"])
+        for extra in ({"expiring": "1"}, {}):
+            resp = await client.post(
+                f"https://{shop}/admin/oauth/access_token",
+                headers={
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "Accept": "application/json",
+                },
+                data={**base_payload, **extra},
+            )
+            if resp.status_code == 200:
+                data = resp.json()
+                if data.get("access_token"):
+                    return str(data["access_token"])
+                last_err = f"Missing access_token: {data}"
+            else:
+                last_err = f"HTTP {resp.status_code}: {resp.text[:300]}"
+    raise RuntimeError(f"Shopify Token Exchange failed ({last_err})")
 
 
 async def _graphql(shop: str, access_token: str, query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:

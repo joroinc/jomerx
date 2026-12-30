@@ -108,6 +108,7 @@ td{padding:10px 8px;border-bottom:1px solid #f0f1f2;vertical-align:middle}
 </header>
 
 <main class="container">
+  <div id="authAlert" class="hidden" style="margin-bottom:14px;padding:12px 16px;border-radius:10px;background:#fff5ea;border:1px solid #f59e0b;color:#78350f;font-size:13px"></div>
   <!-- KPI METRICS -->
   <section class="grid-top">
     <div class="card metric">
@@ -478,10 +479,17 @@ $("createDraftBtn").onclick = async () => {
 };
 
 async function ensureShopifyTokenExchange() {
-  if (!window.shopify || typeof window.shopify.idToken !== "function") return;
+  const urlToken = params.get("id_token");
+  let idToken = urlToken || "";
+  if (!idToken && window.shopify && typeof window.shopify.idToken === "function") {
+    try {
+      idToken = await window.shopify.idToken();
+    } catch (e) {
+      console.warn("App Bridge idToken error:", e);
+    }
+  }
+  if (!idToken) return;
   try {
-    const idToken = await window.shopify.idToken();
-    if (!idToken) return;
     const res = await fetch("/api/auth/token-exchange", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
@@ -489,10 +497,12 @@ async function ensureShopifyTokenExchange() {
     });
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      console.warn("Jomerx PO token exchange warning:", err.detail || res.status);
+      const box = $("authAlert");
+      box.textContent = "Shopify connection notice: " + (err.detail || ("HTTP " + res.status));
+      box.classList.remove("hidden");
     }
   } catch (e) {
-    console.warn("Jomerx PO App Bridge token exchange skipped:", e);
+    console.warn("Jomerx PO token exchange error:", e);
   }
 }
 

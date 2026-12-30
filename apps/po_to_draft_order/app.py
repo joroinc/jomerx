@@ -294,14 +294,14 @@ async def api_token_exchange(payload: TokenExchangePayload) -> dict[str, Any]:
     if not is_shopify_configured():
         return {"status": "sandbox", "connected": False}
 
-    existing = get_shop(clean_shop)
-    if existing and existing.get("access_token") and not existing.get("uninstalled_at"):
-        return {"status": "already_connected", "connected": True}
-
+    # Always exchange fresh App Bridge id_token so expiring offline tokens stay fresh
     try:
         token = await exchange_id_token_for_offline_token(clean_shop, payload.id_token)
+        existing = get_shop(clean_shop)
+        first_connect = not existing or not existing.get("access_token")
         ensure_shop(clean_shop, access_token=token)
-        await register_uninstall_webhook(clean_shop, token)
+        if first_connect:
+            await register_uninstall_webhook(clean_shop, token)
         return {"status": "connected", "connected": True}
     except Exception as exc:
         print(f"[Jomerx PO] Client token exchange failed for {clean_shop}: {exc}", flush=True)
