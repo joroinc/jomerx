@@ -261,8 +261,22 @@ function toast(msg) {
 }
 function togglePlans() { $("plansSection").classList.toggle("hidden"); }
 
+async function getSessionToken() {
+  if (window.shopify && typeof window.shopify.idToken === "function") {
+    try { return await window.shopify.idToken(); } catch (_) {}
+  }
+  return params.get("id_token") || "";
+}
+
+async function apiFetch(url, options = {}) {
+  const headers = new Headers(options.headers || {});
+  const tok = await getSessionToken();
+  if (tok) headers.set("Authorization", "Bearer " + tok);
+  return fetch(url, { ...options, headers });
+}
+
 async function loadBootstrap() {
-  const res = await fetch(`/api/bootstrap?shop=${encodeURIComponent(CURRENT_SHOP)}`);
+  const res = await apiFetch(`/api/bootstrap?shop=${encodeURIComponent(CURRENT_SHOP)}`);
   BOOT = await res.json();
   $("shopLabel").textContent = BOOT.shop;
   $("modePill").className = "pill " + (BOOT.mode === "shopify" ? "live" : "sandbox");
@@ -306,7 +320,7 @@ async function loadBootstrap() {
 }
 
 async function choosePlan(planKey) {
-  const res = await fetch("/api/billing/subscribe", {
+  const res = await apiFetch("/api/billing/subscribe", {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({ shop: CURRENT_SHOP, plan: planKey }),
@@ -410,7 +424,7 @@ async function uploadFile(file) {
   const fd = new FormData();
   fd.append("shop", CURRENT_SHOP);
   fd.append("file", file);
-  const res = await fetch("/api/parse", { method: "POST", body: fd });
+  const res = await apiFetch("/api/parse", { method: "POST", body: fd });
   if (!res.ok) { toast("Failed to parse file"); return; }
   renderParsed(await res.json());
   toast(`Parsed ${file.name}!`);
@@ -433,14 +447,14 @@ $("parseTextBtn").onclick = async () => {
   const fd = new FormData();
   fd.append("shop", CURRENT_SHOP);
   fd.append("raw_text", txt);
-  const res = await fetch("/api/parse", { method: "POST", body: fd });
+  const res = await apiFetch("/api/parse", { method: "POST", body: fd });
   if (!res.ok) { toast("Parse error"); return; }
   renderParsed(await res.json());
   toast("Order text parsed!");
 };
 
 $("sampleBtn").onclick = async () => {
-  const res = await fetch(`/api/sample-po?shop=${encodeURIComponent(CURRENT_SHOP)}`, { method: "POST" });
+  const res = await apiFetch(`/api/sample-po?shop=${encodeURIComponent(CURRENT_SHOP)}`, { method: "POST" });
   renderParsed(await res.json());
   toast("Loaded Sample B2B Purchase Order!");
 };
@@ -467,7 +481,7 @@ $("createDraftBtn").onclick = async () => {
         remember_alias: !!ln.remember_alias,
       })),
     };
-    const res = await fetch("/api/draft-orders", {
+    const res = await apiFetch("/api/draft-orders", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(payload),
@@ -496,18 +510,10 @@ $("createDraftBtn").onclick = async () => {
 };
 
 async function ensureShopifyTokenExchange() {
-  const urlToken = params.get("id_token");
-  let idToken = urlToken || "";
-  if (!idToken && window.shopify && typeof window.shopify.idToken === "function") {
-    try {
-      idToken = await window.shopify.idToken();
-    } catch (e) {
-      console.warn("App Bridge idToken error:", e);
-    }
-  }
+  const idToken = await getSessionToken();
   if (!idToken) return;
   try {
-    const res = await fetch("/api/auth/token-exchange", {
+    const res = await apiFetch("/api/auth/token-exchange", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({ shop: CURRENT_SHOP, id_token: idToken }),

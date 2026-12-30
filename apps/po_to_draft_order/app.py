@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import hmac
+import json
 import os
 import secrets
+import time
 from pathlib import Path
 from typing import Any
 
@@ -62,6 +67,40 @@ ETH-YIRG-1KG | Ethiopian Yirgacheffe Whole Bean 1kg | 18 | 19.80
 
 app = FastAPI(title="Jomerx PO: PDF & Excel to Draft Order", version=APP_VERSION)
 _oauth_states: set[str] = set()
+
+
+def _verify_shopify_session_jwt(token: str, secret: str) -> dict[str, Any] | None:
+    """Verify HS256 Shopify App Bridge session JWT without external dependencies."""
+    try:
+        parts = token.split(".")
+        if len(parts) != 3:
+            return None
+        header_b64, payload_b64, sig_b64 = parts
+        signing_input = f"{header_b64}.{payload_b64}".encode("utf-8")
+        expected_sig = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        padded = sig_b64 + "=" * (-len(sig_b64) % 4)
+        actual_sig = base64.urlsafe_b64decode(padded.encode("utf-8"))
+        if not hmac.compare_digest(expected_sig, actual_sig):
+            return None
+        payload_padded = payload_b64 + "=" * (-len(payload_b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(payload_padded.encode("utf-8")).decode("utf-8"))
+        if payload.get("exp") and time.time() > float(payload["exp"]) + 30:
+            return None
+        return payload
+    except Exception:
+        return None
+
+
+@app.middleware("http")
+async def verify_session_token_middleware(request: Request, call_next):
+    auth = request.headers.get("authorization") or ""
+    if auth.lower().startswith("bearer ") and request.url.path.startswith("/api/"):
+        secret = os.getenv("SHOPIFY_API_SECRET", "").strip()
+        if secret and request.url.path != "/api/telemetry":
+            token = auth.split(" ", 1)[1].strip()
+            if _verify_shopify_session_jwt(token, secret) is None:
+                return JSONResponse({"detail": "Invalid Shopify session token"}, status_code=401)
+    return await call_next(request)
 
 
 @app.on_event("startup")
