@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JOMERX · Command Cockpit</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="shortcut icon" type="image/png" href="data:image/png;base64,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">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#08111a;
+  --panel:#101c28;
+  --panel2:#142231;
+  --line:#26394b;
+  --text:#edf5fb;
+  --muted:#91a5b8;
+  --blue:#1388ef;
+  --blue2:#39a4ff;
+  --green:#13ef67;
+  --red:#ff6674;
+  --amber:#f6bf55;
+  --cyan:#5fd4e8;
+  font:15px/1.35 "Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#0b1722,#071019 48%,#08111a);color:var(--text);min-width:780px;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button,select,input{background:#0b1520;border:1px solid #2a4053;border-radius:6px;padding:7px 10px}
+button{cursor:pointer}
+button:hover,select:hover{border-color:var(--blue2)}
+button:disabled{opacity:.55;cursor:wait}
+button.btn-primary{background:#0b6ec7;border-color:#2c9aff;color:#fff;font-weight:650}
+button.btn-primary:hover{background:#127ee0}
+button.btn-green{background:#0f4a31;border-color:#25a86b;color:#a8ffcb;font-weight:650}
+button.btn-green:hover{background:#146040}
+button.btn-red{background:#4d1e29;border-color:#bd4457;color:#ffadb5;font-weight:650}
+button.btn-sm,a.btn-sm{padding:4px 9px;font-size:12px;border-radius:6px;background:#0b1520;border:1px solid #2a4053;color:var(--text);text-decoration:none;display:inline-flex;align-items:center;gap:5px;font-weight:650}
+a.btn-sm:hover{border-color:var(--blue2);color:#fff}
+
+/* TOPBAR — exact JOREX / JOTRIX geometry */
+.topbar{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #2c4052;background:linear-gradient(180deg,#0b1724,#08121c)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo-img{height:38px;width:auto;display:block;filter:drop-shadow(0 0 8px rgba(57,164,255,.25))}
+.wordmark{font-size:32px;font-weight:800;letter-spacing:.5px}
+.divider{height:28px;border-left:1px solid #314356}
+.tagline{font-size:19px;color:#d6e2ec;font-weight:600}
+.top-right{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.conn{display:flex;align-items:center;gap:7px;color:var(--green);font-weight:650}
+.led{width:10px;height:10px;border-radius:100%;background:var(--green);box-shadow:0 0 10px #13ef67aa}
+.guard-pill{padding:5px 12px;border-radius:99px;font-size:12.5px;font-weight:700;border:1px solid #2c4b62;background:#102231;color:#9dd1ff;white-space:nowrap}
+.guard-pill.ok{border-color:#257a55;background:#0f3325;color:var(--green)}
+.guard-pill.warn{border-color:#8a6a2a;background:#332611;color:var(--amber)}
+.guard-pill.block{border-color:#9e3745;background:#3f1821;color:var(--red)}
+
+/* NAV BAR */
+.nav{display:flex;align-items:stretch;gap:6px;height:54px;padding:0 14px;background:linear-gradient(180deg,#0c1722,#09121b);border-bottom:1px solid #2b4052;overflow-x:auto}
+.nav button{display:inline-flex;align-items:center;gap:9px;background:transparent;border:1px solid transparent;border-radius:7px;margin:6px 0;padding:0 18px;color:#c8d6e3;font-weight:650;font-size:14.5px;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.nav button svg{width:18px;height:18px;flex-shrink:0;opacity:.88;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover{color:#fff;background:rgba(30,136,240,.13);border-color:rgba(57,164,255,.28)}
+.nav button.active{color:#fff;background:linear-gradient(180deg,#1c92fa,#0b65c4);border-color:#3aa4ff;box-shadow:0 0 14px rgba(28,146,250,.32)}
+.nav .nav-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+.wrap{padding:12px 14px 20px}
+
+.notice-banner{display:none;align-items:center;justify-content:space-between;gap:12px;padding:9px 14px;margin-bottom:12px;border-radius:9px;border:1px solid #2b7a5e;background:linear-gradient(90deg,#0e2d24,#0b1e21);color:#a5f3d0;font-size:13px}
+.notice-banner.show{display:flex}
+
+/* SIGNATURE EMERALD SUMMARY BAR */
+.summary{display:grid;grid-template-columns:1.35fr repeat(6,minmax(115px,1fr));border:1.5px solid #2ab589;border-radius:11px;background:linear-gradient(135deg,#0f2030,#091521 60%,#0d2228);box-shadow:0 0 18px rgba(19,239,103,.13),inset 0 1px 0 rgba(120,255,210,.08);margin-bottom:12px;overflow:hidden}
+.run-box,.stat{padding:10px 12px;border-right:1px solid rgba(68,108,136,.42);min-width:0;display:flex;flex-direction:column;justify-content:center}
+.stat:last-child{border-right:0}
+.run-box label,.stat label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#d2e0ed;margin-bottom:6px;white-space:nowrap}
+.kpi-badge{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid transparent}
+.kpi-ico{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px currentColor)}
+.kb-gold{color:#ffd24d;background:rgba(255,210,77,.14);border-color:rgba(255,210,77,.35)}
+.kb-cyan{color:#49d9ff;background:rgba(73,217,255,.14);border-color:rgba(73,217,255,.35)}
+.kb-green{color:#13ef67;background:rgba(19,239,103,.14);border-color:rgba(19,239,103,.35)}
+.kb-purple{color:#b394ff;background:rgba(179,148,255,.14);border-color:rgba(179,148,255,.35)}
+.kb-blue{color:#7cc0ff;background:rgba(124,192,255,.14);border-color:rgba(124,192,255,.35)}
+.kb-amber{color:#ffa940;background:rgba(255,169,64,.14);border-color:rgba(255,169,64,.35)}
+.acct-mode{display:inline-block;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:800;margin-left:auto;border:1px solid #257a55;background:#0f3325;color:var(--green)}
+.stat strong,.run-box strong{display:block;font-size:18.5px;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat .small,.run-sub{font-size:11px;color:#8fa6bb;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pos{color:var(--green)}.neg{color:var(--red)}.amber{color:var(--amber)}.blue{color:#65b5ff}.cyan{color:var(--cyan)}
+@media(max-width:1300px){.summary{grid-template-columns:repeat(4,minmax(140px,1fr))}.run-box,.stat{border-bottom:1px solid rgba(68,108,136,.3)}}
+
+/* KPI STRIP */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.kcard{background:linear-gradient(155deg,#132333,#0c1722);border:1px solid #2b455a;border-radius:10px;padding:10px 13px;display:flex;align-items:center;gap:12px;min-width:0;box-shadow:inset 0 1px 0 rgba(130,195,255,.06)}
+.kcard.sig-buy{background:linear-gradient(155deg,#0f3527,#0a2018);border-color:#26a569}
+.kcard-body{min-width:0;flex:1}
+.kcard-lbl{font-size:11.5px;font-weight:700;color:#b2c7d9;margin-bottom:3px;white-space:nowrap}
+.kcard-val{font-size:19px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcard-sub{font-size:11px;color:#8fa6bb;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring-svg{width:46px;height:46px;flex-shrink:0;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#1f3447;stroke-width:4.5}
+.ring-fg{fill:none;stroke:#13ef67;stroke-width:4.5;stroke-linecap:round;transition:stroke-dashoffset .4s}
+
+/* PANELS */
+.panel{background:linear-gradient(160deg,#111e2a,#0d1822);border:1px solid #2c4154;border-radius:10px;overflow:hidden}
+.panel-h{height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-bottom:1px solid #2a4053;background:linear-gradient(90deg,#172839,#101d29);font-weight:750;font-size:15.5px}
+.panel-h .h-title{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.panel-h .h-title span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel-h svg{width:17px;height:17px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel-h small{font-size:12px;font-weight:500;color:var(--muted)}
+
+.products-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.bot-cards{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:1200px){.kpi-strip{grid-template-columns:repeat(2,1fr)}.products-grid{grid-template-columns:1fr}.bot-cards{grid-template-columns:1fr}}
+
+.eq-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 12px 6px}
+.eq-kpi{background:#0b1622;border:1px solid #1f3447;border-radius:6px;padding:7px 8px;text-align:center}
+.eq-kpi span{display:block;font-size:10.5px;color:#8fa6bb}
+.eq-kpi strong{font-size:16px;font-variant-numeric:tabular-nums}
+
+.info-table,.feed-table{width:100%;border-collapse:collapse}
+.info-table td{padding:6px 12px;border-bottom:1px solid #1f3040;font-size:12.5px}
+.info-table td:first-child{color:#b4c3d0}
+.info-table td:last-child{font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.feed-table th{position:sticky;top:0;background:#142230;color:#b8c8d8;font-size:12px;text-align:left;padding:8px 10px;border-bottom:1px solid #2b4052;white-space:nowrap}
+.feed-table td{font-size:12.5px;padding:7px 10px;border-bottom:1px solid #1d2d3b;white-space:nowrap;font-variant-numeric:tabular-nums}
+.feed-table tbody tr:hover{background:#142738}
+
+.state{display:inline-block;border:1px solid #28775b;background:#103626;color:var(--green);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:750;white-space:nowrap}
+.state.warn{border-color:#8a6a2a;background:#332611;color:var(--amber)}
+.state.muted{border-color:#354b60;background:#142231;color:#91a5b8}
+.state.bad{border-color:#9e3745;background:#3f1821;color:var(--red)}
+
+.prod-actions{display:flex;gap:8px;padding:10px 12px;border-top:1px solid #1f3040;flex-wrap:wrap}
+.chart-wrap{padding:10px 12px 6px}
+svg.chart{width:100%;height:190px;display:block}
+
+.sys-list{padding:8px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.sys-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:6px;background:#0c1824;border:1px solid #1d3042;font-size:12.5px}
+.sys-row .left{display:flex;align-items:center;gap:8px;min-width:0}
+.sys-dot{width:18px;height:18px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0;background:#103826;color:#13ef67;border:1px solid #24915e}
+.sys-dot.warn{background:#352710;color:#f6bf55;border-color:#9e7627}
+.live-pill{display:inline-block;border:1px solid #2b4a63;background:#132a3c;color:#7cc0ff;border-radius:4px;padding:1px 7px;font-size:11px;font-weight:800;letter-spacing:.3px}
+.live-pill.ok{border-color:#257a55;background:#0f3325;color:var(--green)}
+.live-pill.warn{border-color:#8a6a2a;background:#332611;color:var(--amber)}
+
+.hidden{display:none!important}
+.foot{padding:8px 2px;text-align:right;color:#71869a;font-size:11px}
+
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(4,10,16,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{background:linear-gradient(160deg,#122130,#0c1722);border:1px solid #335069;border-radius:12px;padding:20px;width:100%;max-width:460px;box-shadow:0 12px 36px rgba(0,0,0,.65)}
+.modal h3{margin:0 0 6px;font-size:17px}
+.modal p{margin:0 0 14px;font-size:12px;color:var(--muted)}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12px;color:#b8cbe0;margin-bottom:4px;font-weight:650}
+.field input{width:100%}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+.toast{position:fixed;right:14px;bottom:14px;background:#122a3e;border:1px solid #2c9aff;color:#fff;padding:10px 14px;border-radius:7px;font-size:13px;box-shadow:0 8px 24px #0009;z-index:99}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img class="logo-img" src="data:image/png;base64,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" alt="JOMERX">
+    <div class="wordmark">JOMERX</div>
+    <div class="divider"></div>
+    <div class="tagline">Shopify Studio Cockpit</div>
+  </div>
+  <div class="top-right">
+    <span id="app01Pill" class="guard-pill">App 01: Checking…</span>
+    <span id="shopifyFeePill" class="guard-pill ok">Shopify RevShare: 0% &lt; $1M</span>
+    <span class="conn"><i class="led"></i><span>SQLite Live</span></span>
+  </div>
+</header>
+
+<nav class="nav">
+  <button class="active" data-view="overview">
+    <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5"/></svg>
+    Overview
+  </button>
+  <button data-view="apps">
+    <svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 13l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg>
+    Shopify Apps
+  </button>
+  <button data-view="system">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01"/><path d="M7 17h.01"/></svg>
+    Launch Checklist &amp; Consoles
+  </button>
+  <div class="nav-right">
+    <button id="startApp01Btn" class="btn-green btn-sm">▶ Launch App 01 Sandbox</button>
+    <button id="settingsBtn" class="btn-sm">⚙ Settings / URLs</button>
+    <button id="refreshBtn" class="btn-primary btn-sm">↻ Refresh Live</button>
+    <button id="quitBtn" class="btn-red btn-sm" title="Stop local Cockpit server">⏻ Stop</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="notice-banner" id="app01Banner">
+    <span><strong>App 01 (Jomerx PO) Sandbox is offline:</strong> Click <em>Launch App 01 Sandbox</em> to test PDF/Excel to Draft Order conversion locally on <code>127.0.0.1:8091</code>, or set your Render URL in Settings once deployed.</span>
+    <button class="btn-green btn-sm" onclick="startLocalApp01()">▶ Start Local Sandbox</button>
+  </div>
+
+  <!-- EMERALD AUTOMATED TELEMETRY BAR -->
+  <section class="summary">
+    <div class="run-box">
+      <label>
+        <span class="kpi-badge kb-gold"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+        Shopify Partner Studio
+        <span class="acct-mode" id="liveAppsBadge">0/3 LIVE</span>
+      </label>
+      <strong id="studioName">JOMERX</strong>
+      <div class="run-sub" id="lastSyncSub">Sync: —</div>
+    </div>
+
+    <div class="stat">
+      <label><span class="kpi-badge kb-cyan"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>Installed Shops</label>
+      <strong class="cyan" id="sumShops">0</strong>
+      <span class="small" id="sumActiveShops">30d active: 0</span>
+    </div>
+
+    <div class="stat">
+      <label><span class="kpi-badge kb-green"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Live MRR</label>
+      <strong class="pos" id="sumMrr">$0</strong>
+      <span class="small" id="sumPayingShops">0 paying shops</span>
+    </div>
+
+    <div class="stat">
+      <label><span class="kpi-badge kb-purple"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>POs Converted</label>
+      <strong id="sumEvents">0</strong>
+      <span class="small" id="sumEvents30">Last 30d: 0</span>
+    </div>
+
+    <div class="stat">
+      <label><span class="kpi-badge kb-blue"><svg class="kpi-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>SKU Memory</label>
+      <strong class="blue" id="sumAliases">0</strong>
+      <span class="small">Learned buyer SKUs</span>
+    </div>
+
+    <div class="stat">
+      <label><span class="kpi-badge kb-green"><svg class="kpi-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>Target Countdown</label>
+      <strong class="pos" id="sumDaysLeft">— d</strong>
+      <span class="small" id="sumGoalSub">Goal: $3,000/mo</span>
+    </div>
+
+    <div class="stat">
+      <label><span class="kpi-badge kb-amber"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l-1-8z"/></svg></span>Backend Latency</label>
+      <strong id="sumLatency">— ms</strong>
+      <span class="small" id="sumVersion">App 01 status</span>
+    </div>
+  </section>
+
+  <!-- KPI STRIP -->
+  <section class="kpi-strip" id="secKpiStrip">
+    <div class="kcard">
+      <svg class="ring-svg" viewBox="0 0 44 44">
+        <circle class="ring-bg" cx="22" cy="22" r="18"/>
+        <circle class="ring-fg" id="goalRing" cx="22" cy="22" r="18" stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+      </svg>
+      <div class="kcard-body">
+        <div class="kcard-lbl">MRR Progress to Goal</div>
+        <div class="kcard-val pos" id="kcGoalPct">0.0%</div>
+        <div class="kcard-sub" id="kcGoalSub">$0 / $3,000 monthly target</div>
+      </div>
+    </div>
+
+    <div class="kcard sig-buy">
+      <span class="kpi-badge kb-green"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M12 3l7 4v10l-7 4-7-4V7l7-4Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <div class="kcard-body">
+        <div class="kcard-lbl">Portfolio Pipeline</div>
+        <div class="kcard-val pos">App 01 Built · 2 Queued</div>
+        <div class="kcard-sub">PO Draft · Seed · MarginGuard</div>
+      </div>
+    </div>
+
+    <div class="kcard">
+      <span class="kpi-badge kb-cyan"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+      <div class="kcard-body">
+        <div class="kcard-lbl">PO Auto-Match Accuracy</div>
+        <div class="kcard-val cyan" id="kcMatchVal">—</div>
+        <div class="kcard-sub">Deterministic SKU + Alias memory</div>
+      </div>
+    </div>
+
+    <div class="kcard">
+      <span class="kpi-badge kb-gold"><svg class="kpi-ico" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+      <div class="kcard-body">
+        <div class="kcard-lbl">Shopify Commission Tier</div>
+        <div class="kcard-val amber">0% up to $1M</div>
+        <div class="kcard-sub">Shopify Billing API · Auto VAT</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 SHOPIFY APP PORTFOLIO PANELS -->
+  <section class="products-grid" id="secProducts"></section>
+
+  <!-- BOTTOM 2 PANELS: GROWTH CURVE + LAUNCH CHECKLIST & CONSOLES -->
+  <section class="bot-cards" id="secBottom">
+    <div class="panel" id="panelHistory">
+      <div class="panel-h">
+        <span class="h-title"><svg style="color:#13ef67" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M16 7h5v5"/></svg>MRR &amp; Activity Curve (Automated SQLite Snapshots)</span>
+        <small id="historyCount">0 snapshots</small>
+      </div>
+      <div class="chart-wrap">
+        <svg class="chart" id="historyChart" viewBox="0 0 600 190"></svg>
+      </div>
+      <div style="border-top:1px solid #1f3040;max-height:210px;overflow:auto">
+        <table class="feed-table">
+          <thead><tr><th>Snapshot (UTC)</th><th>Live Apps</th><th>Latency</th><th>Shops</th><th>Paying</th><th>MRR ($)</th><th>POs / Events</th></tr></thead>
+          <tbody id="snapTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="panelSystem">
+      <div class="panel-h">
+        <span class="h-title"><svg style="color:#5fd4e8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1"/><rect x="3" y="14" width="18" height="6" rx="1"/><path d="M7 7h.01"/><path d="M7 17h.01"/></svg>App Store Readiness &amp; Partner Consoles</span>
+        <small id="sysSummary">Live check</small>
+      </div>
+      <div class="sys-list" id="sysList"></div>
+      <div class="prod-actions">
+        <a class="btn-sm" href="https://partners.shopify.com" target="_blank" style="border-color:#257a55;color:#13ef67">Shopify Partners ↗</a>
+        <a class="btn-sm" href="https://apps.shopify.com" target="_blank" style="border-color:#2c9aff;color:#7cc0ff">Shopify App Store ↗</a>
+        <a class="btn-sm" href="https://dashboard.render.com" target="_blank">Render Deploy ↗</a>
+        <a class="btn-sm" href="http://127.0.0.1:8091" target="_blank">App 01 Local UI ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">JOMERX Command Cockpit v1.0 · Local Shopify Studio Telemetry (127.0.0.1:8090) · Tab 3</div>
+</main>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3>JOMERX Local Settings</h3>
+    <p>Saved strictly in <code>D:\Projects\Jomerx\dashboard\metrics.db</code> (gitignored, stays on your PC).</p>
+    <div class="field">
+      <label>App 01 Backend URL (Local or Render)</label>
+      <input id="setApp01Url" type="text" placeholder="http://127.0.0.1:8091 or https://jomerx-po.onrender.com">
+    </div>
+    <div class="field">
+      <label>App 02 Backend URL (Optional)</label>
+      <input id="setApp02Url" type="text" placeholder="Leave blank while queued">
+    </div>
+    <div class="field">
+      <label>Telemetry Key <span id="keyMaskHint" class="pos" style="font-weight:700"></span></label>
+      <input id="setTelemetryKey" type="password" placeholder="Optional JOMERX_TELEMETRY_KEY for Render prod">
+    </div>
+    <div class="field">
+      <label>Monthly MRR Goal (USD)</label>
+      <input id="setGoal" type="number" step="100" value="3000">
+    </div>
+    <div class="modal-actions">
+      <button onclick="closeSettings()">Cancel</button>
+      <button class="btn-primary" id="saveSettingsBtn">Save &amp; Sync</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const $ = s => document.getElementById(s);
+const $$ = s => [...document.querySelectorAll(s)];
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
+function openSettings() { $("settingsModal").classList.add("open"); }
+function closeSettings() { $("settingsModal").classList.remove("open"); }
+$("settingsBtn").onclick = openSettings;
+
+$$(".nav button[data-view]").forEach(btn => {
+  btn.onclick = () => {
+    $$(".nav button[data-view]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const v = btn.dataset.view;
+    $("secKpiStrip").classList.toggle("hidden", v !== "overview");
+    $("secProducts").classList.toggle("hidden", !(v === "overview" || v === "apps"));
+    $("secBottom").classList.toggle("hidden", v === "apps");
+    $("panelHistory").classList.toggle("hidden", v !== "overview");
+    $("panelSystem").classList.toggle("hidden", !(v === "overview" || v === "system"));
+    $("secBottom").style.gridTemplateColumns = v === "overview" ? "1.35fr 1fr" : "1fr";
+  };
+});
+
+async function startLocalApp01() {
+  const btn = $("startApp01Btn");
+  btn.disabled = true;
+  btn.textContent = "Starting App 01…";
+  try {
+    const res = await fetch("/api/start-local-app01", { method: "POST" });
+    const data = await res.json();
+    toast("App 01 Sandbox ready on 127.0.0.1:8091!");
+    await runLiveRefresh(true);
+    window.open(data.url || "http://127.0.0.1:8091", "_blank");
+  } catch (_) {
+    toast("Failed to start App 01 locally");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "▶ Launch App 01 Sandbox";
+  }
+}
+$("startApp01Btn").onclick = startLocalApp01;
+
+function renderChart(history) {
+  const svg = $("historyChart");
+  $("historyCount").textContent = `${(history || []).length} snapshot(s)`;
+  if (!history || history.length < 1) {
+    svg.innerHTML = '<text x="300" y="95" text-anchor="middle" fill="#8fa6bb" font-size="13">Click "Refresh Live" to capture first snapshot</text>';
+    return;
+  }
+  const W = 600, H = 190, padL = 42, padR = 16, padT = 18, padB = 26;
+  const mrr = history.map(h => Number(h.mrr_usd || 0));
+  const ev = history.map(h => Number(h.total_events || 0));
+  const maxVal = Math.max(10, ...mrr, ...ev);
+  const xAt = i => history.length === 1 ? padL + (W - padL - padR) / 2 : padL + (i / (history.length - 1)) * (W - padL - padR);
+  const yAt = v => padT + (1 - v / maxVal) * (H - padT - padB);
+
+  let grid = "";
+  for (let g = 0; g <= 4; g++) {
+    const y = padT + (g / 4) * (H - padT - padB);
+    const val = Math.round(maxVal * (1 - g / 4));
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1d3042" stroke-dasharray="3,3"/>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#8fa6bb" font-size="10.5">${val}</text>`;
+  }
+  const mrrPts = mrr.map((v, i) => `${xAt(i)},${yAt(v)}`).join(" ");
+  const evPts = ev.map((v, i) => `${xAt(i)},${yAt(v)}`).join(" ");
+  const firstLbl = (history[0].captured_at || "").slice(5, 16).replace("T", " ");
+  const lastLbl = (history[history.length - 1].captured_at || "").slice(5, 16).replace("T", " ");
+
+  svg.innerHTML = `
+    ${grid}
+    <polyline fill="none" stroke="#13ef67" stroke-width="2.4" points="${mrrPts}"/>
+    <polyline fill="none" stroke="#39a4ff" stroke-width="2.4" points="${evPts}"/>
+    ${mrr.map((v, i) => `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="3.5" fill="#13ef67"/>`).join("")}
+    ${ev.map((v, i) => `<circle cx="${xAt(i)}" cy="${yAt(v)}" r="3.5" fill="#39a4ff"/>`).join("")}
+    <text x="${padL}" y="${H - 6}" fill="#8fa6bb" font-size="10.5">${firstLbl}</text>
+    <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="#8fa6bb" font-size="10.5">${lastLbl}</text>
+    <circle cx="${W - 156}" cy="10" r="4" fill="#13ef67"/><text x="${W - 148}" y="13" fill="#c8d6e3" font-size="10.5">MRR ($)</text>
+    <circle cx="${W - 86}" cy="10" r="4" fill="#39a4ff"/><text x="${W - 78}" y="13" fill="#c8d6e3" font-size="10.5">POs</text>
+  `;
+}
+
+function renderState(state) {
+  const s = state.settings || {};
+  const latest = state.latest || {};
+  const totals = latest.totals || {};
+  const apps = latest.apps || [];
+  const app01 = apps[0] || {};
+
+  $("setApp01Url").value = s.app01_url || "http://127.0.0.1:8091";
+  $("setApp02Url").value = s.app02_url || "";
+  $("setGoal").value = s.monthly_goal_usd || 3000;
+  $("keyMaskHint").textContent = s.has_telemetry_key ? `(Saved: ${s.telemetry_key_masked})` : "(Optional locally)";
+
+  $("app01Pill").className = "guard-pill " + (app01.online ? "ok" : "warn");
+  $("app01Pill").textContent = app01.online ? `App 01: LIVE (${app01.latency_ms}ms)` : "App 01: SANDBOX STOPPED";
+  $("app01Banner").classList.toggle("show", !app01.online);
+
+  $("studioName").textContent = s.studio_name || "JOMERX";
+  $("liveAppsBadge").textContent = `${totals.live_apps || 0}/${totals.total_catalog_apps || 3} LIVE`;
+  $("lastSyncSub").textContent = latest.captured_at ? `Sync: ${latest.captured_at.slice(5, 19).replace("T", " ")} UTC` : "Sync: —";
+
+  $("sumShops").textContent = (totals.total_shops || 0).toLocaleString();
+  $("sumActiveShops").textContent = `30d active: ${totals.active_shops_30d || 0}`;
+  $("sumMrr").textContent = `$${Number(totals.mrr_usd || 0).toLocaleString(undefined, {maximumFractionDigits: 0})}`;
+  $("sumPayingShops").textContent = `${totals.paying_shops || 0} paying shops`;
+  $("sumEvents").textContent = (totals.total_events || 0).toLocaleString();
+  $("sumEvents30").textContent = `Last 30d: ${totals.events_30d || 0}`;
+  $("sumAliases").textContent = (totals.sku_aliases_learned || 0).toLocaleString();
+  $("sumDaysLeft").textContent = `${s.days_to_target ?? "—"} d`;
+  $("sumGoalSub").textContent = `Goal: $${Number(s.monthly_goal_usd || 3000).toLocaleString()}/mo`;
+  $("sumLatency").textContent = app01.online ? `${app01.latency_ms} ms` : "STOPPED";
+  $("sumVersion").textContent = app01.version ? `App 01 v${app01.version}` : "Click Launch Sandbox";
+
+  const goal = Math.max(1, Number(s.monthly_goal_usd || 3000));
+  const mrrVal = Number(totals.mrr_usd || 0);
+  const pct = Math.min(100, (mrrVal / goal) * 100);
+  $("kcGoalPct").textContent = `${pct.toFixed(1)}%`;
+  $("kcGoalSub").textContent = `$${mrrVal.toLocaleString()} / $${goal.toLocaleString()} monthly target`;
+  const circ = 113.1;
+  $("goalRing").style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(2);
+
+  $("kcMatchVal").textContent = (app01.match_rate_pct !== null && app01.match_rate_pct !== undefined)
+    ? `${app01.match_rate_pct}%`
+    : "Ready";
+
+  $("secProducts").innerHTML = apps.map(a => {
+    const badgeCls = a.code === "01" ? "kb-cyan" : a.code === "02" ? "kb-gold" : "kb-purple";
+    let statusText = a.stage;
+    let statusCls = "muted";
+    if (a.online) {
+      statusText = a.billing_ready ? "SHOPIFY LIVE" : "SANDBOX LIVE";
+      statusCls = a.billing_ready ? "" : "warn";
+    } else if (a.configured) {
+      statusText = "OFFLINE";
+      statusCls = "warn";
+    }
+    const openAction = a.code === "01"
+      ? (a.online
+          ? `<a class="btn-sm" href="${a.base_url}" target="_blank" style="border-color:#25a86b;color:#13ef67">Open App 01 UI ↗</a>`
+          : `<button class="btn-green btn-sm" onclick="startLocalApp01()">▶ Start Sandbox</button>`)
+      : `<span style="font-size:11.5px;color:#8fa6bb">Next in JOMERX pipeline</span>`;
+
+    return `
+      <div class="panel">
+        <div class="panel-h">
+          <span class="h-title">
+            <span class="kpi-badge ${badgeCls}">${a.code}</span>
+            <span>${a.name}</span>
+          </span>
+          <span class="state ${statusCls}">${statusText}</span>
+        </div>
+        <div class="eq-kpis">
+          <div class="eq-kpi"><span>Shops</span><strong class="cyan">${a.installed_shops}</strong></div>
+          <div class="eq-kpi"><span>MRR</span><strong class="pos">$${Number(a.mrr_usd || 0).toFixed(0)}</strong></div>
+          <div class="eq-kpi"><span>${a.event_label}</span><strong>${a.total_events}</strong></div>
+        </div>
+        <table class="info-table">
+          <tr><td>Category</td><td>${a.category}</td></tr>
+          <tr><td>Pricing Tiers</td><td>${a.pricing}</td></tr>
+          <tr><td>Paying / Free</td><td>${a.paying_shops} paid &middot; ${Math.max(0, a.installed_shops - a.paying_shops)} free</td></tr>
+          <tr><td>Backend Endpoint</td><td>${a.base_url || "Not deployed yet"}</td></tr>
+        </table>
+        <div class="prod-actions">
+          ${openAction}
+          <a class="btn-sm" href="${a.shopify_listing_url}" target="_blank">Partner Console ↗</a>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  const hist = state.history || [];
+  renderChart(hist);
+  const recent = [...hist].reverse().slice(0, 12);
+  $("snapTableBody").innerHTML = recent.map(h => `
+    <tr>
+      <td>${(h.captured_at || "").slice(0, 19).replace("T", " ")}</td>
+      <td><span class="live-pill ${h.live_apps > 0 ? 'ok' : 'warn'}">${h.live_apps}/3 LIVE</span></td>
+      <td>${h.avg_latency_ms} ms</td>
+      <td class="cyan">${h.total_shops}</td>
+      <td class="pos">${h.paying_shops}</td>
+      <td class="pos">$${Number(h.mrr_usd || 0).toFixed(0)}</td>
+      <td>${h.total_events}</td>
+    </tr>
+  `).join("");
+
+  const sysRows = [
+    { name: "App 01 (Jomerx PO) Backend Health", ok: !!app01.online, pill: app01.online ? `LIVE · ${app01.latency_ms}ms` : "START SANDBOX" },
+    { name: "Mandatory GDPR Webhooks (HMAC)", ok: !!app01.webhooks_verified, pill: app01.webhooks_verified ? "READY" : "CHECK APP 01" },
+    { name: "Shopify Partner API Credentials", ok: !!app01.billing_ready, pill: app01.billing_ready ? "CONNECTED" : "SANDBOX MODE" },
+    { name: "Render Cloud Deploy (render.yaml)", ok: (s.app01_url || "").startsWith("https://"), pill: (s.app01_url || "").startsWith("https://") ? "HTTPS LIVE" : "LOCAL ONLY" },
+    { name: "0% Shopify RevShare Plan (< $1M)", ok: true, pill: "ELIGIBLE" },
+  ];
+  $("sysSummary").textContent = `${sysRows.filter(r => r.ok).length}/${sysRows.length} OK`;
+  $("sysList").innerHTML = sysRows.map(r => `
+    <div class="sys-row">
+      <div class="left">
+        <span class="sys-dot ${r.ok ? '' : 'warn'}">${r.ok ? '✓' : '!'}</span>
+        <span>${r.name}</span>
+      </div>
+      <span class="live-pill ${r.ok ? 'ok' : 'warn'}">${r.pill}</span>
+    </div>
+  `).join("");
+}
+
+let _syncInFlight = false;
+let _lastAutoSyncAt = 0;
+
+async function loadState() {
+  try {
+    const res = await fetch("/api/state");
+    if (res.ok) renderState(await res.json());
+  } catch (_) {}
+}
+
+async function runLiveRefresh(isManual = false) {
+  if (_syncInFlight) return;
+  _syncInFlight = true;
+  const btn = $("refreshBtn");
+  btn.disabled = true;
+  btn.textContent = "Syncing…";
+  try {
+    const url = isManual ? "/api/refresh" : "/api/refresh?auto=1";
+    const res = await fetch(url, { method: "POST" });
+    if (res.ok) {
+      renderState(await res.json());
+      _lastAutoSyncAt = Date.now();
+      if (isManual) toast("JOMERX telemetry synced!");
+    }
+  } catch (_) {
+    if (isManual) toast("Sync failed — check local server");
+  } finally {
+    _syncInFlight = false;
+    btn.disabled = false;
+    btn.textContent = "↻ Refresh Live";
+  }
+}
+
+$("refreshBtn").onclick = () => runLiveRefresh(true);
+
+$("saveSettingsBtn").onclick = async () => {
+  const payload = {
+    app01_url: $("setApp01Url").value.trim(),
+    app02_url: $("setApp02Url").value.trim(),
+    monthly_goal_usd: $("setGoal").value.trim(),
+  };
+  const key = $("setTelemetryKey").value.trim();
+  if (key) payload.telemetry_key = key;
+  await fetch("/api/settings", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  $("setTelemetryKey").value = "";
+  closeSettings();
+  toast("JOMERX settings saved!");
+  runLiveRefresh(true);
+};
+
+$("quitBtn").onclick = async () => {
+  if (!confirm("Stop the local JOMERX Command Cockpit server?")) return;
+  try { await fetch("/api/shutdown", { method: "POST" }); } catch (_) {}
+  document.body.innerHTML = '<div style="display:flex;height:100vh;align-items:center;justify-content:center;color:#91a5b8;font:16px Segoe UI,sans-serif">JOMERX Command Cockpit stopped cleanly. You can close this tab.</div>';
+};
+
+loadState().then(() => runLiveRefresh(false));
+
+setInterval(() => {
+  if (document.visibilityState === "visible") loadState();
+}, 60_000);
+
+setInterval(() => {
+  if (document.visibilityState === "visible" && Date.now() - _lastAutoSyncAt >= 115_000) {
+    runLiveRefresh(false);
+  }
+}, 120_000);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && Date.now() - _lastAutoSyncAt >= 60_000) {
+    runLiveRefresh(false);
+  }
+});
+</script>
+</body>
+</html>

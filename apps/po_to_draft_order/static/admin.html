@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jomerx PO · PDF &amp; Excel to Shopify Draft Order</title>
+<style>
+:root{
+  --bg:#f6f6f7;
+  --surface:#ffffff;
+  --border:#e1e3e5;
+  --text:#202223;
+  --muted:#6d7175;
+  --primary:#008060;
+  --primary-hover:#006e52;
+  --blue:#2c6ecb;
+  --warn-bg:#fff5ea;
+  --warn-fg:#8a6116;
+  --err-bg:#fff4f4;
+  --err-fg:#b91c1c;
+  --ok-bg:#e3f1df;
+  --ok-fg:#108043;
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}
+.topbar{background:#111827;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.brand-badge{background:#008060;color:#fff;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:800;letter-spacing:.4px}
+.top-meta{display:flex;align-items:center;gap:10px;font-size:12.5px;flex-wrap:wrap}
+.pill{padding:4px 10px;border-radius:99px;font-weight:600;font-size:12px;background:#1f2937;color:#d1d5db;border:1px solid #374151}
+.pill.sandbox{background:#3b2f13;color:#fcd34d;border-color:#785a1c}
+.pill.live{background:#0d3b2c;color:#6ee7b7;border-color:#15803d}
+
+.container{max-width:1180px;margin:20px auto;padding:0 16px 40px}
+.grid-top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:860px){.grid-top{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.metric{padding:14px 16px}
+.metric label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.metric strong{font-size:22px;font-weight:800}
+.metric small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+.section{padding:18px 20px;margin-bottom:16px}
+.section-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.section-h h2{margin:0;font-size:16px}
+.section-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+
+button,.btn{font:inherit;cursor:pointer;border-radius:8px;padding:8px 14px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--text);transition:.15s}
+button:hover{background:#f3f4f6}
+button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+button.primary:hover{background:var(--primary-hover)}
+button.primary:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}
+button.sm{padding:5px 10px;font-size:12.5px}
+
+.upload-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px}
+@media(max-width:860px){.upload-grid{grid-template-columns:1fr}}
+.dropzone{border:2px dashed #c9cccf;border-radius:12px;padding:28px 18px;text-align:center;background:#fafbfb;transition:.15s;cursor:pointer}
+.dropzone.dragover{border-color:var(--primary);background:#edf9f4}
+.dropzone h3{margin:0 0 6px;font-size:15px}
+.dropzone p{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+textarea,input[type=text],input[type=email],input[type=number],select{
+  font:inherit;width:100%;padding:8px 10px;border:1px solid #c9cccf;border-radius:8px;background:#fff;color:var(--text)
+}
+textarea{min-height:118px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;resize:vertical}
+
+.meta-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+@media(max-width:760px){.meta-row{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--border);background:#fafbfb;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #f0f1f2;vertical-align:middle}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.badge.matched{background:var(--ok-bg);color:var(--ok-fg)}
+.badge.review{background:var(--warn-bg);color:var(--warn-fg)}
+.badge.unmatched{background:var(--err-bg);color:var(--err-fg)}
+.reason{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.actions-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);flex-wrap:wrap}
+.total-box{font-size:16px;font-weight:800}
+
+.result-box{margin-top:14px;padding:14px 16px;border-radius:10px;background:var(--ok-bg);border:1px solid #95c9b4;color:#0b5d34;display:none}
+.result-box.show{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:760px){.plans-grid{grid-template-columns:1fr}}
+.plan-card{border:1px solid var(--border);border-radius:10px;padding:14px}
+.plan-card.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(0,128,96,.15)}
+.plan-card h3{margin:0 0 4px}
+.plan-price{font-size:22px;font-weight:800;margin:6px 0}
+.hidden{display:none!important}
+.toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">JOMERX PO</span>
+    <span>PDF &amp; Excel to Shopify Draft Order</span>
+  </div>
+  <div class="top-meta">
+    <span id="shopLabel" class="pill">Loading shop…</span>
+    <span id="modePill" class="pill sandbox">SANDBOX MODE</span>
+    <button class="sm" style="background:#1f2937;color:#fff;border-color:#374151" onclick="togglePlans()">Plans &amp; Billing</button>
+  </div>
+</header>
+
+<main class="container">
+  <!-- KPI METRICS -->
+  <section class="grid-top">
+    <div class="card metric">
+      <label>Current Plan</label>
+      <strong id="mPlan">Free</strong>
+      <small id="mPlanSub">15 POs / month</small>
+    </div>
+    <div class="card metric">
+      <label>Monthly POs Used</label>
+      <strong id="mUsage">0 / 15</strong>
+      <small>Resets automatically each month</small>
+    </div>
+    <div class="card metric">
+      <label>Learned SKU Aliases</label>
+      <strong id="mAliases">0</strong>
+      <small>Auto-matched on future buyer POs</small>
+    </div>
+    <div class="card metric">
+      <label>Catalog Variants Loaded</label>
+      <strong id="mCatalog">0</strong>
+      <small>Synced from Shopify Admin API</small>
+    </div>
+  </section>
+
+  <!-- PLANS DRAWER (collapsible) -->
+  <section class="card section hidden" id="plansSection">
+    <div class="section-h">
+      <div>
+        <h2>Simple, Predictable Pricing (Shopify Billing API)</h2>
+        <p>Zero hidden per-line fees. 7-day free trial on paid tiers.</p>
+      </div>
+      <button class="sm" onclick="togglePlans()">Close</button>
+    </div>
+    <div class="plans-grid" id="plansGrid"></div>
+  </section>
+
+  <!-- STEP 1: UPLOAD OR PASTE PO -->
+  <section class="card section">
+    <div class="section-h">
+      <div>
+        <h2>1. Upload B2B Purchase Order (PDF, Excel, CSV) or Paste Email</h2>
+        <p>Zero manual typing — extracts SKUs, quantities, and unit prices, then matches your Shopify catalog.</p>
+      </div>
+      <button class="secondary sm" id="sampleBtn">✨ Load Sample B2B PO</button>
+    </div>
+
+    <div class="upload-grid">
+      <div class="dropzone" id="dropzone">
+        <h3>Drop PDF, XLSX, or CSV Purchase Order here</h3>
+        <p>Supports multi-column wholesale spreadsheets &amp; PDF purchase orders</p>
+        <input type="file" id="fileInput" accept=".pdf,.xlsx,.xlsm,.csv,.tsv,.txt" class="hidden">
+        <button class="primary sm" type="button" onclick="document.getElementById('fileInput').click()">Choose File</button>
+      </div>
+
+      <div>
+        <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">Or paste raw PO text / buyer email:</label>
+        <textarea id="rawText" placeholder="PO #: PO-2026-102&#10;Buyer: North Star Cafe&#10;24x MUG-CER-12-BLU @ $8.50&#10;48x ESP-CUP-04-WHT @ $6.25"></textarea>
+        <div style="margin-top:8px;display:flex;justify-content:flex-end">
+          <button class="primary sm" id="parseTextBtn">Parse Pasted Order</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2: REVIEW & CREATE DRAFT ORDER -->
+  <section class="card section hidden" id="reviewSection">
+    <div class="section-h">
+      <div>
+        <h2>2. Review Matched Line Items &amp; Create Draft Order</h2>
+        <p id="reviewSubtitle">Verify any highlighted lines — Jomerx PO remembers your SKU fixes automatically.</p>
+      </div>
+      <span id="parserPill" class="badge matched">deterministic</span>
+    </div>
+
+    <div class="meta-row">
+      <div class="field"><label>PO Number</label><input type="text" id="poNumber" placeholder="PO-2026-..."></div>
+      <div class="field"><label>Buyer / Company Name</label><input type="text" id="buyerName" placeholder="Wholesale Buyer LLC"></div>
+      <div class="field"><label>Buyer Email (optional)</label><input type="email" id="buyerEmail" placeholder="buyer@company.com"></div>
+    </div>
+
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>PO SKU / Description</th>
+            <th>Status</th>
+            <th style="min-width:280px">Matched Shopify Variant</th>
+            <th style="width:85px">Qty</th>
+            <th style="width:105px">Unit Price</th>
+            <th style="width:100px">Line Total</th>
+            <th style="width:90px">Remember</th>
+          </tr>
+        </thead>
+        <tbody id="linesBody"></tbody>
+      </table>
+    </div>
+
+    <div class="actions-bar">
+      <div class="total-box">Draft Order Total: <span id="draftTotal">$0.00</span></div>
+      <div style="display:flex;gap:8px">
+        <button onclick="clearReview()">Reset</button>
+        <button class="primary" id="createDraftBtn">✓ Create Shopify Draft Order</button>
+      </div>
+    </div>
+
+    <div class="result-box" id="resultBox">
+      <div id="resultText"></div>
+      <a id="resultLink" href="#" target="_blank" class="btn sm">Open in Shopify Admin ↗</a>
+    </div>
+  </section>
+
+  <!-- RECENT CONVERSIONS -->
+  <section class="card section">
+    <div class="section-h">
+      <div>
+        <h2>Recent Purchase Order Conversions</h2>
+        <p>Audit trail of Draft Orders generated by Jomerx PO.</p>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Time (UTC)</th><th>Draft Order</th><th>PO #</th><th>Buyer</th><th>File</th><th>Matched</th><th>Total</th><th>Mode</th></tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr><td colspan="8" style="text-align:center;color:var(--muted)">No conversions yet — click "Load Sample B2B PO" above to test!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const CURRENT_SHOP = params.get("shop") || "demo-wholesale-coffee.myshopify.com";
+let BOOT = null;
+let CURRENT_LINES = [];
+let CURRENT_FILENAME = "manual-po.txt";
+
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+function togglePlans() { $("plansSection").classList.toggle("hidden"); }
+
+async function loadBootstrap() {
+  const res = await fetch(`/api/bootstrap?shop=${encodeURIComponent(CURRENT_SHOP)}`);
+  BOOT = await res.json();
+  $("shopLabel").textContent = BOOT.shop;
+  $("modePill").className = "pill " + (BOOT.mode === "shopify" ? "live" : "sandbox");
+  $("modePill").textContent = BOOT.mode === "shopify" ? "SHOPIFY LIVE" : "DEMO SANDBOX";
+
+  $("mPlan").textContent = BOOT.plan.name;
+  $("mPlanSub").textContent = `$${BOOT.plan.price_usd}/mo · ${BOOT.monthly_limit} POs`;
+  $("mUsage").textContent = `${BOOT.monthly_po_count} / ${BOOT.monthly_limit}`;
+  $("mAliases").textContent = BOOT.sku_aliases_count;
+  $("mCatalog").textContent = BOOT.catalog_count;
+
+  $("plansGrid").innerHTML = (BOOT.plans || []).map(p => `
+    <div class="plan-card ${p.key === BOOT.plan.key ? 'active' : ''}">
+      <h3>${p.name}</h3>
+      <div class="plan-price">$${p.price_usd}<span style="font-size:13px;font-weight:500;color:var(--muted)">/mo</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">
+        Up to <strong>${p.monthly_limit} POs/month</strong><br>
+        ${p.trial_days ? `${p.trial_days}-day free trial` : 'Forever free tier'}
+      </div>
+      <button class="${p.key === BOOT.plan.key ? '' : 'primary'} sm" ${p.key === BOOT.plan.key ? 'disabled' : ''} onclick="choosePlan('${p.key}')">
+        ${p.key === BOOT.plan.key ? 'Current Plan' : `Switch to ${p.name}`}
+      </button>
+    </div>
+  `).join("");
+
+  const hist = BOOT.recent_conversions || [];
+  if (hist.length) {
+    $("historyBody").innerHTML = hist.map(c => `
+      <tr>
+        <td>${(c.created_at || "").slice(0, 19).replace("T", " ")}</td>
+        <td><strong>${c.draft_order_name}</strong></td>
+        <td>${c.po_number || "—"}</td>
+        <td>${c.buyer_name || "—"}</td>
+        <td>${c.filename}</td>
+        <td>${c.matched_count}/${c.line_count}</td>
+        <td><strong>$${Number(c.total_amount || 0).toFixed(2)}</strong></td>
+        <td><span class="badge ${c.mode === 'shopify' ? 'matched' : 'review'}">${c.mode.toUpperCase()}</span></td>
+      </tr>
+    `).join("");
+  }
+}
+
+async function choosePlan(planKey) {
+  const res = await fetch("/api/billing/subscribe", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ shop: CURRENT_SHOP, plan: planKey }),
+  });
+  const data = await res.json();
+  if (data.confirmationUrl) {
+    window.top.location.href = data.confirmationUrl;
+  } else {
+    toast(`Plan switched to ${planKey.toUpperCase()}!`);
+    await loadBootstrap();
+  }
+}
+
+function renderParsed(data) {
+  CURRENT_FILENAME = data.filename || "po.txt";
+  CURRENT_LINES = (data.lines || []).map(ln => ({
+    ...ln,
+    selected_variant_id: ln.matched_variant ? ln.matched_variant.variant_id : "",
+    remember_alias: true,
+  }));
+
+  $("reviewSection").classList.remove("hidden");
+  $("resultBox").classList.remove("show");
+  $("parserPill").textContent = data.parser_engine || "deterministic";
+  $("poNumber").value = data.po_number || "";
+  $("buyerName").value = data.buyer_name || "";
+  $("buyerEmail").value = data.buyer_email || "";
+
+  const s = data.summary || {};
+  $("reviewSubtitle").textContent = `${s.total_lines || 0} line(s) extracted · ${s.matched_lines || 0} matched · ${s.review_lines || 0} need review · ${s.unmatched_lines || 0} unmatched.`;
+  renderLinesTable();
+}
+
+function renderLinesTable() {
+  const catalog = (BOOT && BOOT.catalog) || [];
+  let grandTotal = 0;
+
+  $("linesBody").innerHTML = CURRENT_LINES.map((ln, i) => {
+    const lineTot = Number(ln.quantity || 1) * Number(ln.unit_price || 0);
+    grandTotal += lineTot;
+    const opts = ['<option value="">-- Custom line item (unlinked) --</option>'].concat(
+      catalog.map(c => `<option value="${c.variant_id}" ${c.variant_id === ln.selected_variant_id ? 'selected' : ''}>${c.sku} — ${c.title} ($${Number(c.price).toFixed(2)})</option>`)
+    ).join("");
+
+    return `
+      <tr>
+        <td>${i + 1}</td>
+        <td>
+          <strong>${ln.raw_sku || "—"}</strong>
+          <div style="font-size:12px;color:var(--muted)">${ln.description || ""}</div>
+        </td>
+        <td>
+          <span class="badge ${ln.status}">${ln.status.toUpperCase()} (${ln.confidence}%)</span>
+          <span class="reason">${(ln.match_reason || "").replace("_", " ")}</span>
+        </td>
+        <td>
+          <select onchange="onVariantChange(${i}, this.value)">${opts}</select>
+        </td>
+        <td><input type="number" min="1" value="${ln.quantity}" onchange="onQtyChange(${i}, this.value)"></td>
+        <td><input type="number" min="0" step="0.01" value="${Number(ln.unit_price).toFixed(2)}" onchange="onPriceChange(${i}, this.value)"></td>
+        <td><strong>$${lineTot.toFixed(2)}</strong></td>
+        <td style="text-align:center"><input type="checkbox" ${ln.remember_alias ? 'checked' : ''} onchange="CURRENT_LINES[${i}].remember_alias = this.checked"></td>
+      </tr>
+    `;
+  }).join("");
+
+  $("draftTotal").textContent = `$${grandTotal.toFixed(2)}`;
+}
+
+function onVariantChange(idx, variantId) {
+  const ln = CURRENT_LINES[idx];
+  ln.selected_variant_id = variantId;
+  const cat = ((BOOT && BOOT.catalog) || []).find(c => c.variant_id === variantId);
+  if (cat) {
+    ln.matched_variant = cat;
+    ln.status = "matched";
+    ln.confidence = 100;
+    ln.match_reason = "manual_verified";
+    if (!ln.unit_price) ln.unit_price = cat.price;
+  } else {
+    ln.matched_variant = null;
+    ln.status = "unmatched";
+  }
+  renderLinesTable();
+}
+function onQtyChange(idx, val) { CURRENT_LINES[idx].quantity = Math.max(1, parseInt(val || "1", 10)); renderLinesTable(); }
+function onPriceChange(idx, val) { CURRENT_LINES[idx].unit_price = Math.max(0, parseFloat(val || "0")); renderLinesTable(); }
+function clearReview() { CURRENT_LINES = []; $("reviewSection").classList.add("hidden"); }
+
+async function uploadFile(file) {
+  const fd = new FormData();
+  fd.append("shop", CURRENT_SHOP);
+  fd.append("file", file);
+  const res = await fetch("/api/parse", { method: "POST", body: fd });
+  if (!res.ok) { toast("Failed to parse file"); return; }
+  renderParsed(await res.json());
+  toast(`Parsed ${file.name}!`);
+}
+
+$("fileInput").onchange = e => { if (e.target.files[0]) uploadFile(e.target.files[0]); };
+
+const dz = $("dropzone");
+dz.ondragover = e => { e.preventDefault(); dz.classList.add("dragover"); };
+dz.ondragleave = () => dz.classList.remove("dragover");
+dz.ondrop = e => {
+  e.preventDefault();
+  dz.classList.remove("dragover");
+  if (e.dataTransfer.files[0]) uploadFile(e.dataTransfer.files[0]);
+};
+
+$("parseTextBtn").onclick = async () => {
+  const txt = $("rawText").value.trim();
+  if (!txt) { toast("Paste PO text first"); return; }
+  const fd = new FormData();
+  fd.append("shop", CURRENT_SHOP);
+  fd.append("raw_text", txt);
+  const res = await fetch("/api/parse", { method: "POST", body: fd });
+  if (!res.ok) { toast("Parse error"); return; }
+  renderParsed(await res.json());
+  toast("Order text parsed!");
+};
+
+$("sampleBtn").onclick = async () => {
+  const res = await fetch(`/api/sample-po?shop=${encodeURIComponent(CURRENT_SHOP)}`, { method: "POST" });
+  renderParsed(await res.json());
+  toast("Loaded Sample B2B Purchase Order!");
+};
+
+$("createDraftBtn").onclick = async () => {
+  if (!CURRENT_LINES.length) return;
+  const btn = $("createDraftBtn");
+  btn.disabled = true;
+  btn.textContent = "Creating Draft Order…";
+  try {
+    const payload = {
+      shop: CURRENT_SHOP,
+      filename: CURRENT_FILENAME,
+      po_number: $("poNumber").value.trim(),
+      buyer_name: $("buyerName").value.trim(),
+      buyer_email: $("buyerEmail").value.trim(),
+      lines: CURRENT_LINES.map(ln => ({
+        raw_sku: ln.raw_sku || "",
+        title: (ln.matched_variant && ln.matched_variant.title) || ln.description || ln.raw_sku,
+        variant_id: ln.selected_variant_id || null,
+        shopify_sku: (ln.matched_variant && ln.matched_variant.sku) || "",
+        quantity: Number(ln.quantity || 1),
+        unit_price: Number(ln.unit_price || 0),
+        remember_alias: !!ln.remember_alias,
+      })),
+    };
+    const res = await fetch("/api/draft-orders", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      toast(data.detail || "Failed to create Draft Order");
+      return;
+    }
+    $("resultText").innerHTML = `<strong>Draft Order ${data.draft_order.name} created!</strong> (${data.aliases_saved} SKU mapping(s) learned for future POs)`;
+    $("resultLink").href = data.draft_order.invoiceUrl || "#";
+    $("resultBox").classList.add("show");
+    toast(`Draft Order ${data.draft_order.name} created!`);
+    await loadBootstrap();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "✓ Create Shopify Draft Order";
+  }
+};
+
+loadBootstrap();
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.sqlite3
+*.log
+.env
+.env.*
+!.env.example
+dist/
+build/
+.pytest_cache/
+dashboard/metrics.db
+dashboard/cockpit.log
+apps/po_to_draft_order/data/
