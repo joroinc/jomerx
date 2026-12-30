@@ -141,12 +141,19 @@ async def api_telemetry(
 
 @app.get("/", response_class=HTMLResponse)
 async def admin_home(
+    request: Request,
     shop: str | None = Query(default=None),
     id_token: str | None = Query(default=None),
     embedded: str | None = Query(default=None),
 ):
     clean_shop = shop.strip().lower() if shop else ""
     if clean_shop and is_valid_shop_domain(clean_shop) and is_shopify_configured():
+        params = dict(request.query_params)
+        secret = os.getenv("SHOPIFY_API_SECRET", "")
+        # Shopify automated security check: reject forged HMAC on entry URL with 401
+        if "hmac" in params and not verify_oauth_hmac(params, secret):
+            raise HTTPException(status_code=401, detail="Invalid Shopify HMAC signature")
+
         existing = get_shop(clean_shop)
         needs_token = (
             not existing
@@ -163,11 +170,11 @@ async def admin_home(
             except Exception as exc:
                 print(f"[Jomerx PO] Server-side token exchange note for {clean_shop}: {exc}", flush=True)
 
-        # For non-embedded top-level browser installs, redirect straight to legacy OAuth.
-        # For embedded=1 (Shopify Admin iframe), always render admin.html so App Bridge
-        # can mint a fresh session idToken and exchange it via /api/auth/token-exchange.
+        # For non-embedded top-level browser installs, redirect directly (302) to Shopify OAuth
         if needs_token and embedded != "1":
-            return RedirectResponse(url=f"/auth/install?shop={clean_shop}")
+            state = secrets.token_urlsafe(16)
+            _oauth_states.add(state)
+            return RedirectResponse(url=build_install_url(clean_shop, state), status_code=302)
 
     html = (APP_DIR / "static" / "admin.html").read_text(encoding="utf-8")
     api_key = os.getenv("SHOPIFY_API_KEY", "").strip()
@@ -284,7 +291,15 @@ async def auth_callback(request: Request) -> RedirectResponse:
     token = await exchange_code_for_token(shop, code)
     ensure_shop(shop, access_token=token)
     await register_uninstall_webhook(shop, token)
-    return RedirectResponse(url=f"/?shop={shop}")
+    host = params.get("host", "")
+    api_key = os.getenv("SHOPIFY_API_KEY", "").strip()
+    if host and api_key:
+        store_handle = shop.replace(".myshopify.com", "")
+        return RedirectResponse(
+            url=f"https://admin.shopify.com/store/{store_handle}/apps/{api_key}",
+            status_code=302,
+        )
+    return RedirectResponse(url=f"/?shop={shop}", status_code=302)
 
 
 @app.post("/api/auth/token-exchange")

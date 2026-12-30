@@ -186,9 +186,13 @@ def test_compliance_pages_sample_csv_and_oauth_redirect(
     assert csv_resp.status_code == 200
     assert "MUG-CER-12-BLU" in csv_resp.text
 
-    # When Shopify credentials are configured, an uninstalled shop visiting / must redirect to OAuth
+    # When Shopify credentials are configured, an uninstalled shop visiting / must redirect directly to Shopify OAuth
     monkeypatch.setenv("SHOPIFY_API_KEY", "test_api_key_999")
     monkeypatch.setenv("SHOPIFY_API_SECRET", "test_secret_123")
     redir = client.get("/?shop=brand-new-store.myshopify.com", follow_redirects=False)
-    assert redir.status_code in (302, 307)
-    assert "/auth/install?shop=brand-new-store.myshopify.com" in redir.headers["location"]
+    assert redir.status_code == 302
+    assert "https://brand-new-store.myshopify.com/admin/oauth/authorize" in redir.headers["location"]
+
+    # Forged HMAC on entry URL must be rejected with 401
+    bad_hmac = client.get("/?shop=brand-new-store.myshopify.com&hmac=forged", follow_redirects=False)
+    assert bad_hmac.status_code == 401

@@ -1,7 +1,7 @@
 # Shopify App Configuration for Jomerx PO (App #1)
-# Replace client_id and URLs after creating the app in Shopify Partners.
+# Push to Shopify Partners via: shopify app deploy
 
-client_id = "REPLACE_WITH_SHOPIFY_API_KEY"
+client_id = "eb0b62330879b73946f75b5c932484b9"
 name = "Jomerx PO: PDF to Draft Order"
 application_url = "https://jomerx-po.onrender.com"
 embedded = true
@@ -19,16 +19,16 @@ api_version = "2025-01"
 
   [[webhooks.subscriptions]]
   topics = [ "app/uninstalled" ]
-  uri = "/webhooks/app/uninstalled"
+  uri = "https://jomerx-po.onrender.com/webhooks/app/uninstalled"
 
   [[webhooks.subscriptions]]
   compliance_topics = [ "customers/data_request" ]
-  uri = "/webhooks/customers/data_request"
+  uri = "https://jomerx-po.onrender.com/webhooks/customers/data_request"
 
   [[webhooks.subscriptions]]
   compliance_topics = [ "customers/redact" ]
-  uri = "/webhooks/customers/redact"
+  uri = "https://jomerx-po.onrender.com/webhooks/customers/redact"
 
   [[webhooks.subscriptions]]
   compliance_topics = [ "shop/redact" ]
-  uri = "/webhooks/shop/redact"
+  uri = "https://jomerx-po.onrender.com/webhooks/shop/redact"
