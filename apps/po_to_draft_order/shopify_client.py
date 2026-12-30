@@ -156,6 +156,28 @@ async def exchange_code_for_token(shop: str, code: str) -> str:
         return str(resp.json()["access_token"])
 
 
+async def exchange_id_token_for_offline_token(shop: str, id_token: str) -> str:
+    """Shopify-managed installation Token Exchange (converts embedded session JWT into offline token)."""
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        resp = await client.post(
+            f"https://{shop}/admin/oauth/access_token",
+            headers={
+                "Content-Type": "application/x-www-form-urlencoded",
+                "Accept": "application/json",
+            },
+            data={
+                "grant_type": "urn:ietf:params:oauth:grant-type:token-exchange",
+                "client_id": os.getenv("SHOPIFY_API_KEY", ""),
+                "client_secret": os.getenv("SHOPIFY_API_SECRET", ""),
+                "subject_token": id_token,
+                "subject_token_type": "urn:ietf:params:oauth:token-type:id_token",
+                "requested_token_type": "urn:shopify:params:oauth:token-type:offline-access-token",
+            },
+        )
+        resp.raise_for_status()
+        return str(resp.json()["access_token"])
+
+
 async def _graphql(shop: str, access_token: str, query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
     async with httpx.AsyncClient(timeout=20.0) as client:
         resp = await client.post(

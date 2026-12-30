@@ -19,6 +19,7 @@ from .shopify_client import (
     create_app_subscription,
     create_shopify_draft_order,
     exchange_code_for_token,
+    exchange_id_token_for_offline_token,
     fetch_shop_catalog,
     is_shopify_configured,
     is_valid_shop_domain,
@@ -133,16 +134,46 @@ async def api_telemetry(
 
 
 @app.get("/", response_class=HTMLResponse)
-async def admin_home(shop: str | None = Query(default=None)):
-    # Shopify App Review requirement: redirect uninstalled shops immediately to OAuth
-    if shop and is_valid_shop_domain(shop) and is_shopify_configured():
-        existing = get_shop(shop.strip().lower())
-        if not existing or not existing.get("access_token") or existing.get("uninstalled_at"):
-            return RedirectResponse(url=f"/auth/install?shop={shop.strip().lower()}")
+async def admin_home(
+    shop: str | None = Query(default=None),
+    id_token: str | None = Query(default=None),
+    embedded: str | None = Query(default=None),
+):
+    clean_shop = shop.strip().lower() if shop else ""
+    if clean_shop and is_valid_shop_domain(clean_shop) and is_shopify_configured():
+        existing = get_shop(clean_shop)
+        needs_token = (
+            not existing
+            or not existing.get("access_token")
+            or bool(existing.get("uninstalled_at"))
+        )
+        if id_token and needs_token:
+            # Modern Shopify-managed installation: exchange session JWT for offline access token
+            try:
+                token = await exchange_id_token_for_offline_token(clean_shop, id_token)
+                ensure_shop(clean_shop, access_token=token)
+                await register_uninstall_webhook(clean_shop, token)
+                needs_token = False
+            except Exception:
+                pass
+
+        if needs_token:
+            if embedded == "1":
+                # Break out of Shopify Admin iframe cleanly for legacy OAuth redirect
+                base = os.getenv("APP_BASE_URL", "").rstrip("/")
+                install_href = f"{base}/auth/install?shop={clean_shop}"
+                return HTMLResponse(
+                    f'<!doctype html><html><head><script>window.top.location.href="{install_href}";</script></head>'
+                    f'<body>Redirecting to Shopify authorization...</body></html>',
+                    headers={
+                        "Content-Security-Policy": f"frame-ancestors https://{clean_shop} https://admin.shopify.com;"
+                    },
+                )
+            return RedirectResponse(url=f"/auth/install?shop={clean_shop}")
 
     html = (APP_DIR / "static" / "admin.html").read_text(encoding="utf-8")
     api_key = os.getenv("SHOPIFY_API_KEY", "").strip()
-    if api_key and shop and is_valid_shop_domain(shop):
+    if api_key and clean_shop and is_valid_shop_domain(clean_shop):
         bridge_tags = (
             f'<meta name="shopify-api-key" content="{api_key}">\n'
             '<script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>\n'
@@ -150,9 +181,9 @@ async def admin_home(shop: str | None = Query(default=None)):
         html = html.replace("<head>\n", f"<head>\n{bridge_tags}", 1)
 
     headers: dict[str, str] = {}
-    if shop and is_valid_shop_domain(shop):
+    if clean_shop and is_valid_shop_domain(clean_shop):
         headers["Content-Security-Policy"] = (
-            f"frame-ancestors https://{shop.strip().lower()} https://admin.shopify.com;"
+            f"frame-ancestors https://{clean_shop} https://admin.shopify.com;"
         )
     return HTMLResponse(content=html, headers=headers)
 
