@@ -571,6 +571,15 @@ async def api_subscribe(payload: SubscribePayload) -> dict[str, Any]:
             return_url=return_url,
         )
     except Exception as exc:
+        err_str = str(exc)
+        # If Shopify Managed App Pricing is enabled, redirect cleanly to Shopify's hosted pricing plans page
+        if "managed pricing" in err_str.lower() or "app pricing" in err_str.lower():
+            store_handle = shop_domain.replace(".myshopify.com", "")
+            app_handle = os.getenv("SHOPIFY_APP_HANDLE", "jomerx-po-pdf-to-draft-order").strip()
+            return {
+                "status": "redirect",
+                "confirmationUrl": f"https://admin.shopify.com/store/{store_handle}/charges/{app_handle}/pricing_plans",
+            }
         print(f"[Jomerx PO] appSubscriptionCreate failed for {shop_domain}: {exc}", flush=True)
         raise HTTPException(status_code=502, detail=f"Shopify Billing error: {exc}")
 
