@@ -104,6 +104,11 @@ class SubscribePayload(BaseModel):
     plan: str = Field(..., pattern="^(free|starter|growth)$")
 
 
+class TokenExchangePayload(BaseModel):
+    shop: str
+    id_token: str
+
+
 def _resolve_shop(shop: str | None) -> str:
     candidate = (shop or "").strip().lower()
     if candidate and is_valid_shop_domain(candidate):
@@ -154,21 +159,13 @@ async def admin_home(
                 ensure_shop(clean_shop, access_token=token)
                 await register_uninstall_webhook(clean_shop, token)
                 needs_token = False
-            except Exception:
-                pass
+            except Exception as exc:
+                print(f"[Jomerx PO] Server-side token exchange note for {clean_shop}: {exc}", flush=True)
 
-        if needs_token:
-            if embedded == "1":
-                # Break out of Shopify Admin iframe cleanly for legacy OAuth redirect
-                base = os.getenv("APP_BASE_URL", "").rstrip("/")
-                install_href = f"{base}/auth/install?shop={clean_shop}"
-                return HTMLResponse(
-                    f'<!doctype html><html><head><script>window.top.location.href="{install_href}";</script></head>'
-                    f'<body>Redirecting to Shopify authorization...</body></html>',
-                    headers={
-                        "Content-Security-Policy": f"frame-ancestors https://{clean_shop} https://admin.shopify.com;"
-                    },
-                )
+        # For non-embedded top-level browser installs, redirect straight to legacy OAuth.
+        # For embedded=1 (Shopify Admin iframe), always render admin.html so App Bridge
+        # can mint a fresh session idToken and exchange it via /api/auth/token-exchange.
+        if needs_token and embedded != "1":
             return RedirectResponse(url=f"/auth/install?shop={clean_shop}")
 
     html = (APP_DIR / "static" / "admin.html").read_text(encoding="utf-8")
@@ -287,6 +284,28 @@ async def auth_callback(request: Request) -> RedirectResponse:
     ensure_shop(shop, access_token=token)
     await register_uninstall_webhook(shop, token)
     return RedirectResponse(url=f"/?shop={shop}")
+
+
+@app.post("/api/auth/token-exchange")
+async def api_token_exchange(payload: TokenExchangePayload) -> dict[str, Any]:
+    clean_shop = payload.shop.strip().lower()
+    if not is_valid_shop_domain(clean_shop):
+        raise HTTPException(status_code=400, detail="Invalid shop domain")
+    if not is_shopify_configured():
+        return {"status": "sandbox", "connected": False}
+
+    existing = get_shop(clean_shop)
+    if existing and existing.get("access_token") and not existing.get("uninstalled_at"):
+        return {"status": "already_connected", "connected": True}
+
+    try:
+        token = await exchange_id_token_for_offline_token(clean_shop, payload.id_token)
+        ensure_shop(clean_shop, access_token=token)
+        await register_uninstall_webhook(clean_shop, token)
+        return {"status": "connected", "connected": True}
+    except Exception as exc:
+        print(f"[Jomerx PO] Client token exchange failed for {clean_shop}: {exc}", flush=True)
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 # --- CORE PO WORKFLOW API ---

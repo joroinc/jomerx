@@ -174,8 +174,12 @@ async def exchange_id_token_for_offline_token(shop: str, id_token: str) -> str:
                 "requested_token_type": "urn:shopify:params:oauth:token-type:offline-access-token",
             },
         )
-        resp.raise_for_status()
-        return str(resp.json()["access_token"])
+        if resp.status_code != 200:
+            raise RuntimeError(f"Shopify Token Exchange HTTP {resp.status_code}: {resp.text[:300]}")
+        data = resp.json()
+        if not data.get("access_token"):
+            raise RuntimeError(f"Missing access_token in response: {data}")
+        return str(data["access_token"])
 
 
 async def _graphql(shop: str, access_token: str, query: str, variables: dict[str, Any] | None = None) -> dict[str, Any]:
