@@ -311,9 +311,15 @@ async function choosePlan(planKey) {
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({ shop: CURRENT_SHOP, plan: planKey }),
   });
-  const data = await res.json();
+  const raw = await res.text();
+  let data = {};
+  try { data = JSON.parse(raw); } catch (_) { data = { detail: raw }; }
+  if (!res.ok) {
+    toast(data.detail || "Billing error");
+    return;
+  }
   if (data.confirmationUrl) {
-    window.top.location.href = data.confirmationUrl;
+    window.open(data.confirmationUrl, "_top");
   } else {
     toast(`Plan switched to ${planKey.toUpperCase()}!`);
     await loadBootstrap();

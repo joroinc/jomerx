@@ -317,12 +317,31 @@ async def create_shopify_draft_order(
     if errors:
         raise RuntimeError("; ".join(e.get("message", "Unknown error") for e in errors))
     draft = payload.get("draftOrder") or {}
+    draft_gid = draft.get("id", "")
+    numeric_id = draft_gid.rsplit("/", 1)[-1] if "/" in draft_gid else ""
+    admin_url = (
+        f"https://{shop}/admin/draft_orders/{numeric_id}"
+        if numeric_id.isdigit()
+        else draft.get("invoiceUrl", "")
+    )
     return {
-        "id": draft.get("id", ""),
+        "id": draft_gid,
         "name": draft.get("name", ""),
-        "invoiceUrl": draft.get("invoiceUrl", ""),
+        "invoiceUrl": admin_url,
+        "adminUrl": admin_url,
         "mode": "shopify",
     }
+
+
+async def is_partner_dev_store(shop: str, access_token: str) -> bool:
+    """Detect Shopify Development Stores so Billing API uses test=true on dev/review stores and test=false on real merchants."""
+    if os.getenv("SHOPIFY_BILLING_TEST", "").strip() == "1":
+        return True
+    try:
+        data = await _graphql(shop, access_token, "{ shop { plan { partnerDevelopment } } }")
+        return bool(((data.get("shop") or {}).get("plan") or {}).get("partnerDevelopment"))
+    except Exception:
+        return False
 
 
 async def create_app_subscription(
@@ -339,12 +358,15 @@ async def create_app_subscription(
             "mode": "demo",
         }
 
+    use_test_charge = await is_partner_dev_store(shop, access_token)
+
     mutation = """
-    mutation CreateSub($name: String!, $returnUrl: URL!, $price: Decimal!, $trialDays: Int!) {
+    mutation CreateSub($name: String!, $returnUrl: URL!, $price: Decimal!, $trialDays: Int!, $test: Boolean!) {
       appSubscriptionCreate(
         name: $name,
         returnUrl: $returnUrl,
         trialDays: $trialDays,
+        test: $test,
         lineItems: [{
           plan: {
             appRecurringPricingDetails: {
@@ -369,6 +391,7 @@ async def create_app_subscription(
             "returnUrl": return_url,
             "price": str(plan["price_usd"]),
             "trialDays": int(plan["trial_days"]),
+            "test": use_test_charge,
         },
     )
     payload = data.get("appSubscriptionCreate") or {}
@@ -384,16 +407,16 @@ async def create_app_subscription(
 
 
 async def register_uninstall_webhook(shop: str, access_token: str) -> bool:
-    """Register app/uninstalled webhook right after OAuth completes."""
+    """Register app/uninstalled and mandatory GDPR compliance webhooks via GraphQL."""
     if not access_token or shop.startswith("demo-"):
         return False
     base_url = os.getenv("APP_BASE_URL", "").strip().rstrip("/")
     if not base_url.startswith("https://"):
         return False
     mutation = """
-    mutation WebhookCreate($callbackUrl: URL!) {
+    mutation WebhookCreate($topic: WebhookSubscriptionTopic!, $callbackUrl: URL!) {
       webhookSubscriptionCreate(
-        topic: APP_UNINSTALLED,
+        topic: $topic,
         webhookSubscription: { callbackUrl: $callbackUrl, format: JSON }
       ) {
         webhookSubscription { id }
@@ -401,13 +424,17 @@ async def register_uninstall_webhook(shop: str, access_token: str) -> bool:
       }
     }
     """
-    try:
-        await _graphql(
-            shop,
-            access_token,
-            mutation,
-            {"callbackUrl": f"{base_url}/webhooks/app/uninstalled"},
-        )
-        return True
-    except Exception:
-        return False
+    topics = [
+        ("APP_UNINSTALLED", f"{base_url}/webhooks/app/uninstalled"),
+        ("CUSTOMERS_DATA_REQUEST", f"{base_url}/webhooks/customers/data_request"),
+        ("CUSTOMERS_REDACT", f"{base_url}/webhooks/customers/redact"),
+        ("SHOP_REDACT", f"{base_url}/webhooks/shop/redact"),
+    ]
+    any_ok = False
+    for topic, url in topics:
+        try:
+            await _graphql(shop, access_token, mutation, {"topic": topic, "callbackUrl": url})
+            any_ok = True
+        except Exception:
+            pass
+    return any_ok
