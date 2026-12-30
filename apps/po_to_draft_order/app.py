@@ -20,6 +20,7 @@ from .shopify_client import (
     create_shopify_draft_order,
     exchange_code_for_token,
     exchange_id_token_for_offline_token,
+    fetch_active_subscription_plan,
     fetch_shop_catalog,
     is_shopify_configured,
     is_valid_shop_domain,
@@ -314,8 +315,15 @@ async def api_token_exchange(payload: TokenExchangePayload) -> dict[str, Any]:
 async def api_bootstrap(shop: str | None = Query(default=None)) -> dict[str, Any]:
     shop_domain = _resolve_shop(shop)
     shop_row = ensure_shop(shop_domain)
+    token = shop_row.get("access_token", "")
+    if token and not shop_domain.startswith("demo-"):
+        active = await fetch_active_subscription_plan(shop_domain, token)
+        if active is not None:
+            synced_plan, synced_sub_id = active
+            if synced_plan != shop_row["plan"] or synced_sub_id != (shop_row.get("subscription_id") or ""):
+                shop_row = set_shop_plan(shop_domain, synced_plan, synced_sub_id)
     plan_info = PLANS.get(shop_row["plan"], PLANS["free"])
-    catalog = await fetch_shop_catalog(shop_domain, shop_row.get("access_token", ""))
+    catalog = await fetch_shop_catalog(shop_domain, token)
     return {
         "shop": shop_domain,
         "mode": "shopify" if shop_row.get("access_token") else "demo",
@@ -501,12 +509,17 @@ async def api_subscribe(payload: SubscribePayload) -> dict[str, Any]:
 
     base_url = os.getenv("APP_BASE_URL", "http://127.0.0.1:8091").rstrip("/")
     return_url = f"{base_url}/api/billing/callback?shop={shop_domain}&plan={payload.plan}"
-    sub = await create_app_subscription(
-        shop=shop_domain,
-        access_token=shop_row.get("access_token", ""),
-        plan_key=payload.plan,
-        return_url=return_url,
-    )
+    try:
+        sub = await create_app_subscription(
+            shop=shop_domain,
+            access_token=shop_row.get("access_token", ""),
+            plan_key=payload.plan,
+            return_url=return_url,
+        )
+    except Exception as exc:
+        print(f"[Jomerx PO] appSubscriptionCreate failed for {shop_domain}: {exc}", flush=True)
+        raise HTTPException(status_code=502, detail=f"Shopify Billing error: {exc}")
+
     if sub["mode"] == "demo":
         set_shop_plan(shop_domain, payload.plan, sub["subscriptionId"])
         return {"status": "updated", "plan": PLANS[payload.plan], "confirmationUrl": None}

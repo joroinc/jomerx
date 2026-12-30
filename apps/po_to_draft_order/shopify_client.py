@@ -344,6 +344,36 @@ async def is_partner_dev_store(shop: str, access_token: str) -> bool:
         return False
 
 
+async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[str, str] | None:
+    """Read active Shopify subscription (works for BOTH Managed App Pricing and Billing API)."""
+    if not access_token or shop.startswith("demo-"):
+        return None
+    query = """
+    {
+      currentAppInstallation {
+        activeSubscriptions {
+          id
+          name
+          status
+        }
+      }
+    }
+    """
+    try:
+        data = await _graphql(shop, access_token, query)
+        subs = ((data.get("currentAppInstallation") or {}).get("activeSubscriptions")) or []
+        for sub in subs:
+            if (sub.get("status") or "").upper() == "ACTIVE":
+                name_low = (sub.get("name") or "").lower()
+                if "growth" in name_low:
+                    return ("growth", sub.get("id", ""))
+                if "starter" in name_low or "pro" in name_low:
+                    return ("starter", sub.get("id", ""))
+        return ("free", "")
+    except Exception:
+        return None
+
+
 async def create_app_subscription(
     shop: str,
     access_token: str,

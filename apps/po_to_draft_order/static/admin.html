@@ -315,7 +315,11 @@ async function choosePlan(planKey) {
   let data = {};
   try { data = JSON.parse(raw); } catch (_) { data = { detail: raw }; }
   if (!res.ok) {
-    toast(data.detail || "Billing error");
+    const msg = data.detail || "Billing error";
+    const box = $("authAlert");
+    box.textContent = msg;
+    box.classList.remove("hidden");
+    toast(msg);
     return;
   }
   if (data.confirmationUrl) {
