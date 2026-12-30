@@ -451,15 +451,19 @@ async def api_create_draft_order(payload: CreateDraftOrderPayload) -> dict[str, 
                 aliases_saved += 1
         line_dicts.append(ln.model_dump())
 
-    draft = await create_shopify_draft_order(
-        shop=shop_domain,
-        access_token=shop_row.get("access_token", ""),
-        line_items=line_dicts,
-        po_number=payload.po_number,
-        buyer_name=payload.buyer_name,
-        buyer_email=payload.buyer_email,
-        note=payload.note,
-    )
+    try:
+        draft = await create_shopify_draft_order(
+            shop=shop_domain,
+            access_token=shop_row.get("access_token", ""),
+            line_items=line_dicts,
+            po_number=payload.po_number,
+            buyer_name=payload.buyer_name,
+            buyer_email=payload.buyer_email,
+            note=payload.note,
+        )
+    except Exception as exc:
+        print(f"[Jomerx PO] draftOrderCreate failed for {shop_domain}: {exc}", flush=True)
+        raise HTTPException(status_code=502, detail=f"Shopify Draft Order error: {exc}")
 
     conv_id = record_po_conversion(
         shop_domain=shop_domain,

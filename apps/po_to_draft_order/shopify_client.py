@@ -277,12 +277,22 @@ async def create_shopify_draft_order(
                 }
             )
 
+    note_parts = []
+    if buyer_name:
+        note_parts.append(f"Buyer: {buyer_name}")
+    if buyer_email:
+        note_parts.append(f"Contact: {buyer_email}")
+    if note:
+        note_parts.append(note)
+    note_parts.append("Imported by Jomerx PO")
+
+    # Note: We intentionally keep buyer email in the order note rather than DraftOrderInput.email
+    # so merchants don't get blocked by Shopify Protected Customer Data (Level 2) restrictions.
     draft_input: dict[str, Any] = {
         "lineItems": gql_lines,
         "poNumber": po_number or None,
-        "email": buyer_email or None,
         "tags": ["jomerx-po", "wholesale"],
-        "note": note or f"Imported by Jomerx PO from {buyer_name or 'B2B Purchase Order'}",
+        "note": " | ".join(note_parts),
     }
     draft_input = {k: v for k, v in draft_input.items() if v is not None}
 

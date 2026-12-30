@@ -462,11 +462,18 @@ $("createDraftBtn").onclick = async () => {
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(payload),
     });
-    const data = await res.json();
+    const rawResp = await res.text();
+    let data = {};
+    try { data = JSON.parse(rawResp); } catch (_) { data = { detail: rawResp || `HTTP ${res.status}` }; }
     if (!res.ok) {
-      toast(data.detail || "Failed to create Draft Order");
+      const msg = data.detail || "Failed to create Draft Order";
+      const box = $("authAlert");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      toast(msg);
       return;
     }
+    $("authAlert").classList.add("hidden");
     $("resultText").innerHTML = `<strong>Draft Order ${data.draft_order.name} created!</strong> (${data.aliases_saved} SKU mapping(s) learned for future POs)`;
     $("resultLink").href = data.draft_order.invoiceUrl || "#";
     $("resultBox").classList.add("show");
