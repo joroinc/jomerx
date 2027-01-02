@@ -335,9 +335,15 @@ async def api_bootstrap(request: Request, shop: str | None = Query(default=None)
     if token and not shop_domain.startswith("demo-"):
         active = await fetch_active_subscription_plan(shop_domain, token)
         if active is not None:
-            synced_plan, synced_sub = active
-            if synced_plan != shop_row["plan"] or synced_sub != (shop_row.get("subscription_id") or ""):
-                shop_row = set_shop_plan(shop_domain, synced_plan, synced_sub)
+            synced_plan, synced_sub, synced_is_test = active
+            if (
+                synced_plan != shop_row["plan"]
+                or synced_sub != (shop_row.get("subscription_id") or "")
+                or bool(synced_is_test) != bool(shop_row.get("is_test_plan"))
+            ):
+                shop_row = set_shop_plan(
+                    shop_domain, synced_plan, synced_sub, is_test_plan=synced_is_test
+                )
 
     plan_info = PLANS.get(shop_row["plan"], PLANS["free"])
     catalog = await fetch_shop_catalog(shop_domain, token)

@@ -317,13 +317,13 @@ async def create_zero_dollar_draft_order(
     }
 
 
-async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[str, str] | None:
+async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[str, str, bool] | None:
     if not access_token or shop.startswith("demo-"):
         return None
     query = """
     {
       currentAppInstallation {
-        activeSubscriptions { id name status }
+        activeSubscriptions { id name status test }
       }
     }
     """
@@ -333,11 +333,12 @@ async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[
         for sub in subs:
             if (sub.get("status") or "").upper() == "ACTIVE":
                 low = (sub.get("name") or "").lower()
+                is_test = bool(sub.get("test"))
                 if "scale" in low:
-                    return ("scale", sub.get("id", ""))
+                    return ("scale", sub.get("id", ""), is_test)
                 if "pro" in low:
-                    return ("pro", sub.get("id", ""))
-        return ("free", "")
+                    return ("pro", sub.get("id", ""), is_test)
+        return ("free", "", False)
     except Exception:
         return None
 

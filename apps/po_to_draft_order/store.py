@@ -65,7 +65,8 @@ def init_db() -> None:
                 uninstalled_at TEXT DEFAULT NULL,
                 last_active_at TEXT NOT NULL,
                 monthly_po_count INTEGER NOT NULL DEFAULT 0,
-                billing_period_month TEXT NOT NULL
+                billing_period_month TEXT NOT NULL,
+                is_test_plan INTEGER NOT NULL DEFAULT 0
             );
 
             CREATE TABLE IF NOT EXISTS sku_aliases (
@@ -98,6 +99,9 @@ def init_db() -> None:
             );
             """
         )
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(shops)").fetchall()}
+        if "is_test_plan" not in cols:
+            conn.execute("ALTER TABLE shops ADD COLUMN is_test_plan INTEGER NOT NULL DEFAULT 0")
 
 
 def _now_iso() -> str:
@@ -174,7 +178,12 @@ def get_shop(shop_domain: str) -> dict[str, Any] | None:
         return d
 
 
-def set_shop_plan(shop_domain: str, plan_key: str, subscription_id: str = "") -> dict[str, Any]:
+def set_shop_plan(
+    shop_domain: str,
+    plan_key: str,
+    subscription_id: str = "",
+    is_test_plan: bool = False,
+) -> dict[str, Any]:
     if plan_key not in PLANS:
         raise ValueError(f"Unknown plan: {plan_key}")
     ensure_shop(shop_domain)
@@ -182,10 +191,10 @@ def set_shop_plan(shop_domain: str, plan_key: str, subscription_id: str = "") ->
         conn.execute(
             """
             UPDATE shops
-            SET plan = ?, subscription_id = ?, last_active_at = ?
+            SET plan = ?, subscription_id = ?, is_test_plan = ?, last_active_at = ?
             WHERE shop_domain = ?
             """,
-            (plan_key, subscription_id, _now_iso(), shop_domain),
+            (plan_key, subscription_id, 1 if is_test_plan else 0, _now_iso(), shop_domain),
         )
     return get_shop(shop_domain) or {}
 
@@ -376,7 +385,8 @@ def get_telemetry_summary() -> dict[str, Any]:
             pk = s["plan"] if s["plan"] in plans_breakdown else "free"
             plans_breakdown[pk] += 1
             price = float(PLANS[pk]["price_usd"])
-            if price > 0:
+            is_test = bool(s.get("is_test_plan")) or s["shop_domain"].startswith("demo-")
+            if price > 0 and not is_test:
                 paying += 1
                 mrr += price
             if (s["last_active_at"] or "") >= cutoff_30d:

@@ -344,8 +344,8 @@ async def is_partner_dev_store(shop: str, access_token: str) -> bool:
         return False
 
 
-async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[str, str] | None:
-    """Read active Shopify subscription (works for BOTH Managed App Pricing and Billing API)."""
+async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[str, str, bool] | None:
+    """Read active Shopify subscription (plan_key, sub_id, is_test_charge)."""
     if not access_token or shop.startswith("demo-"):
         return None
     query = """
@@ -355,6 +355,7 @@ async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[
           id
           name
           status
+          test
         }
       }
     }
@@ -365,11 +366,12 @@ async def fetch_active_subscription_plan(shop: str, access_token: str) -> tuple[
         for sub in subs:
             if (sub.get("status") or "").upper() == "ACTIVE":
                 name_low = (sub.get("name") or "").lower()
+                is_test = bool(sub.get("test"))
                 if "growth" in name_low:
-                    return ("growth", sub.get("id", ""))
+                    return ("growth", sub.get("id", ""), is_test)
                 if "starter" in name_low or "pro" in name_low:
-                    return ("starter", sub.get("id", ""))
-        return ("free", "")
+                    return ("starter", sub.get("id", ""), is_test)
+        return ("free", "", False)
     except Exception:
         return None
 
