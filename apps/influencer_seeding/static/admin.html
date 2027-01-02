@@ -277,7 +277,7 @@ async function loadBootstrap() {
   $("mCampaigns").textContent = camps.length;
   $("mPending").textContent = claims.filter(c => c.status === "pending").length;
   $("mGifts").textContent = BOOT.monthly_gift_count || 0;
-  $("mQuotaSub").textContent = `Plan: ${BOOT.plan.name} (${BOOT.monthly_gift_count}/${BOOT.monthly_limit >= 9999 ? '∞' : BOOT.monthly_limit})`;
+  $("mQuotaSub").textContent = `${BOOT.monthly_gift_count} of ${BOOT.monthly_limit >= 9999 ? '∞' : BOOT.monthly_limit} monthly gifts`;
   $("mPosted").textContent = claims.filter(c => c.status === "posted").length;
 
   // Plans cards
