@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claim Your Complimentary Creator Gift</title>
+<style>
+:root{
+  --bg:#f4f6f8;
+  --surface:#ffffff;
+  --border:#e2e8f0;
+  --text:#111827;
+  --muted:#64748b;
+  --primary:#008060;
+  --primary-hover:#006e52;
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);padding:28px 16px 60px}
+.wrap{max-width:740px;margin:0 auto}
+.hero{background:linear-gradient(135deg,#0d1f2d,#0e352b);color:#fff;border-radius:16px;padding:28px 26px;margin-bottom:18px;box-shadow:0 8px 28px rgba(0,0,0,.12)}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;background:rgba(19,239,103,.16);border:1px solid rgba(19,239,103,.45);color:#6ee7b7;font-size:12px;font-weight:700;letter-spacing:.4px;margin-bottom:10px}
+.hero h1{margin:0 0 8px;font-size:26px;line-height:1.2}
+.hero p{margin:0;color:#cbd5e1;font-size:14.5px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.card h2{margin:0 0 4px;font-size:17px}
+.card .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.pcard{border:2px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:.15s;background:#fff;display:flex;flex-direction:column;gap:8px}
+.pcard:hover{border-color:#94a3b8}
+.pcard.selected{border-color:var(--primary);background:#edf9f4}
+.pcard img{width:100%;height:130px;object-fit:cover;border-radius:8px;background:#f1f5f9}
+.pcard .ph{width:100%;height:92px;border-radius:8px;background:linear-gradient(135deg,#e2e8f0,#f1f5f9);display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:700;font-size:12px}
+.pcard strong{font-size:13.5px;line-height:1.3}
+.pcard small{font-size:11.5px;color:var(--muted)}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:4px}
+input,select{font:inherit;width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(0,128,96,.12)}
+
+.consent{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:13px;margin:14px 0}
+.consent input{width:auto;margin-top:3px}
+
+button.submit{width:100%;padding:13px 18px;border:none;border-radius:10px;background:var(--primary);color:#fff;font-size:15.5px;font-weight:700;cursor:pointer}
+button.submit:hover{background:var(--primary-hover)}
+button.submit:disabled{opacity:.55;cursor:not-allowed}
+
+.done{text-align:center;padding:38px 24px}
+.done h2{color:var(--primary);margin:0 0 8px}
+.err{background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;display:none}
+.hidden{display:none!important}
+.foot{text-align:center;font-size:12px;color:#94a3b8;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="badge" id="brandBadge">VIP CREATOR GIFT</div>
+    <h1 id="campTitle">Loading gift campaign…</h1>
+    <p id="campMsg"></p>
+  </div>
+
+  <div id="formWrap">
+    <div class="card">
+      <h2>1. Choose Your Gift <span id="maxHint" style="font-weight:500;color:var(--muted);font-size:13px"></span></h2>
+      <p class="sub">Select the exact item &amp; size you'd like to receive.</p>
+      <div class="products" id="productsGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2>2. Creator Details &amp; Shipping Address</h2>
+      <p class="sub">Your details are used strictly to ship your complimentary gift order.</p>
+      <div class="err" id="errBox"></div>
+
+      <div class="grid2">
+        <div class="field"><label>Full Name *</label><input id="fName" required placeholder="Alex Morgan"></div>
+        <div class="field"><label>Email *</label><input id="fEmail" type="email" required placeholder="alex@creator.com"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>Social Handle</label><input id="fHandle" placeholder="@yourhandle"></div>
+        <div class="field">
+          <label>Primary Platform</label>
+          <select id="fPlatform"><option>Instagram</option><option>TikTok</option><option>YouTube</option><option>Other</option></select>
+        </div>
+      </div>
+
+      <div class="field"><label>Street Address *</label><input id="fAddr1" required placeholder="123 Main Street"></div>
+      <div class="field"><label>Apartment / Suite (optional)</label><input id="fAddr2" placeholder="Apt 4B"></div>
+      <div class="grid2">
+        <div class="field"><label>City *</label><input id="fCity" required placeholder="Austin"></div>
+        <div class="field"><label>State / Province</label><input id="fProv" placeholder="TX"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>ZIP / Postal Code *</label><input id="fZip" required placeholder="78701"></div>
+        <div class="field"><label>Country *</label><input id="fCountry" value="United States" required></div>
+      </div>
+
+      <label class="consent" id="ugcWrap">
+        <input type="checkbox" id="fUgc">
+        <span>I grant the brand permission to repost or showcase organic content I share featuring this gifted product (with creator credit).</span>
+      </label>
+
+      <button class="submit" id="submitBtn">Claim Complimentary Gift</button>
+    </div>
+  </div>
+
+  <div class="card done hidden" id="doneCard">
+    <h2>🎉 Gift Claim Submitted!</h2>
+    <p style="color:#475569;margin:0">Thank you! The brand team has received your selection and shipping address and will process your complimentary order shortly.</p>
+  </div>
+
+  <div class="foot">Powered by Jomerx Seed</div>
+</div>
+
+<script>
+const SLUG = location.pathname.split("/").filter(Boolean).pop();
+let META = null;
+const SELECTED = new Set();
+const $ = id => document.getElementById(id);
+
+async function loadMeta() {
+  const res = await fetch(`/api/public/gift/${encodeURIComponent(SLUG)}`);
+  if (!res.ok) {
+    $("campTitle").textContent = "Gift link unavailable";
+    $("formWrap").classList.add("hidden");
+    return;
+  }
+  META = await res.json();
+  $("brandBadge").textContent = (META.brand_name || "VIP CREATOR").toUpperCase() + " · CREATOR GIFT";
+  $("campTitle").textContent = META.title;
+  $("campMsg").textContent = META.welcome_message;
+  $("maxHint").textContent = `(select up to ${META.max_items})`;
+  $("ugcWrap").classList.toggle("hidden", !META.require_ugc_consent);
+  renderProducts();
+}
+
+function toggleVar(vid) {
+  if (SELECTED.has(vid)) {
+    SELECTED.delete(vid);
+  } else {
+    if (SELECTED.size >= META.max_items) {
+      const first = SELECTED.values().next().value;
+      SELECTED.delete(first);
+    }
+    SELECTED.add(vid);
+  }
+  renderProducts();
+}
+
+function renderProducts() {
+  $("productsGrid").innerHTML = (META.variants || []).map(v => `
+    <div class="pcard ${SELECTED.has(v.variant_id) ? 'selected' : ''}" onclick="toggleVar('${v.variant_id}')">
+      ${v.image_url ? `<img src="${v.image_url}" alt="">` : `<div class="ph">${v.sku || 'GIFT ITEM'}</div>`}
+      <strong>${v.title}</strong>
+      <small>${SELECTED.has(v.variant_id) ? '✓ Selected' : 'Click to select'}</small>
+    </div>
+  `).join("");
+}
+
+$("submitBtn").onclick = async () => {
+  const errBox = $("errBox");
+  errBox.style.display = "none";
+  if (!SELECTED.size) {
+    errBox.textContent = "Please select at least one gift item above.";
+    errBox.style.display = "block";
+    return;
+  }
+  const btn = $("submitBtn");
+  btn.disabled = true;
+  btn.textContent = "Submitting…";
+  try {
+    const res = await fetch(`/api/public/gift/${encodeURIComponent(SLUG)}/claim`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        creator_name: $("fName").value.trim(),
+        creator_email: $("fEmail").value.trim(),
+        social_handle: $("fHandle").value.trim(),
+        platform: $("fPlatform").value,
+        address1: $("fAddr1").value.trim(),
+        address2: $("fAddr2").value.trim(),
+        city: $("fCity").value.trim(),
+        province: $("fProv").value.trim(),
+        zip: $("fZip").value.trim(),
+        country: $("fCountry").value.trim(),
+        variant_ids: [...SELECTED],
+        ugc_consent: $("fUgc").checked,
+      }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      errBox.textContent = data.detail || "Please check all required fields and try again.";
+      errBox.style.display = "block";
+      return;
+    }
+    $("formWrap").classList.add("hidden");
+    $("doneCard").classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Claim Complimentary Gift";
+  }
+};
+
+loadMeta();
+</script>
+</body>
+</html>

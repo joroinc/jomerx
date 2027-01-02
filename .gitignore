@@ -15,3 +15,4 @@ build/
 dashboard/metrics.db
 dashboard/cockpit.log
 apps/po_to_draft_order/data/
+apps/influencer_seeding/data/

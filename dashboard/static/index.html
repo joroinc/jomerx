@@ -506,7 +506,9 @@ function renderState(state) {
       ? (a.online
           ? `<a class="btn-sm" href="${a.base_url}" target="_blank" style="border-color:#25a86b;color:#13ef67">Open App 01 UI ↗</a>`
           : `<button class="btn-green btn-sm" onclick="startLocalApp01()">▶ Start Sandbox</button>`)
-      : `<span style="font-size:11.5px;color:#8fa6bb">Next in JOMERX pipeline</span>`;
+      : (a.online
+          ? `<a class="btn-sm" href="${a.base_url}" target="_blank" style="border-color:#25a86b;color:#13ef67">Open App ${a.code} UI ↗</a>`
+          : `<span style="font-size:11.5px;color:#8fa6bb">${a.stage === 'MVP READY' ? 'Set Render URL in Settings' : 'Next in JOMERX pipeline'}</span>`);
 
     return `
       <div class="panel">

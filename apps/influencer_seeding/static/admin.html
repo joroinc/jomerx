@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jomerx Seed · Influencer Gifting &amp; Sample Forms</title>
+<style>
+:root{
+  --bg:#f6f6f7;
+  --surface:#ffffff;
+  --border:#e1e3e5;
+  --text:#202223;
+  --muted:#6d7175;
+  --primary:#008060;
+  --primary-hover:#006e52;
+  --warn-bg:#fff5ea;
+  --warn-fg:#8a6116;
+  --err-bg:#fff4f4;
+  --err-fg:#b91c1c;
+  --ok-bg:#e3f1df;
+  --ok-fg:#108043;
+  --info-bg:#eef2ff;
+  --info-fg:#3730a3;
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text)}
+.topbar{background:#111827;color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.brand-badge{background:#008060;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:800;letter-spacing:.4px}
+.top-meta{display:flex;align-items:center;gap:10px;font-size:12.5px;flex-wrap:wrap}
+.pill{padding:4px 10px;border-radius:99px;font-weight:600;font-size:12px;background:#1f2937;color:#d1d5db;border:1px solid #374151}
+.pill.sandbox{background:#3b2f13;color:#fcd34d;border-color:#785a1c}
+.pill.live{background:#0d3b2c;color:#6ee7b7;border-color:#15803d}
+
+.container{max-width:1180px;margin:20px auto;padding:0 16px 40px}
+.grid-top{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:860px){.grid-top{grid-template-columns:repeat(2,1fr)}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.metric{padding:14px 16px}
+.metric label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.metric strong{font-size:22px;font-weight:800}
+.metric small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}
+
+.section{padding:18px 20px;margin-bottom:16px}
+.section-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.section-h h2{margin:0;font-size:16px}
+.section-h p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+
+button,.btn{font:inherit;cursor:pointer;border-radius:8px;padding:8px 14px;font-weight:600;border:1px solid var(--border);background:#fff;color:var(--text);transition:.15s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{background:#f3f4f6}
+button.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+button.primary:hover{background:var(--primary-hover)}
+button.primary:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{background:#eef2ff;border-color:#c7d2fe;color:#3730a3}
+button.danger{background:#fff4f4;border-color:#fecaca;color:#b91c1c}
+button.sm,.btn.sm{padding:5px 10px;font-size:12.5px}
+
+.form-grid{display:grid;grid-template-columns:1.2fr 1fr 0.7fr;gap:12px;margin-bottom:12px}
+@media(max-width:860px){.form-grid{grid-template-columns:1fr}}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],input[type=url],textarea,select{
+  font:inherit;width:100%;padding:8px 10px;border:1px solid #c9cccf;border-radius:8px;background:#fff;color:var(--text)
+}
+.variant-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;max-height:175px;overflow-y:auto;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fafbfb;margin-bottom:12px}
+.v-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;background:#fff;border:1px solid #e5e7eb;font-size:12.5px;cursor:pointer}
+.v-item input{width:auto;margin:0}
+
+.checks-row{display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:13px}
+.checks-row label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;color:var(--muted);padding:10px 8px;border-bottom:1px solid var(--border);background:#fafbfb;white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid #f0f1f2;vertical-align:middle}
+.badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.badge.pending{background:var(--warn-bg);color:var(--warn-fg)}
+.badge.draft_created{background:var(--ok-bg);color:var(--ok-fg)}
+.badge.posted{background:var(--info-bg);color:var(--info-fg)}
+.badge.declined{background:var(--err-bg);color:var(--err-fg)}
+
+.link-box{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#f3f4f6;padding:4px 8px;border-radius:6px;color:#1f2937;max-width:290px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:middle}
+.plans-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media(max-width:760px){.plans-grid{grid-template-columns:1fr}}
+.plan-card{border:1px solid var(--border);border-radius:10px;padding:14px}
+.plan-card.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(0,128,96,.15)}
+.plan-price{font-size:22px;font-weight:800;margin:6px 0}
+.hidden{display:none!important}
+.toast{position:fixed;right:18px;bottom:18px;background:#111827;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);z-index:99}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-badge">JOMERX SEED</span>
+    <span>Influencer Gifting &amp; Sample Forms</span>
+  </div>
+  <div class="top-meta">
+    <span id="shopLabel" class="pill">Loading shop…</span>
+    <span id="modePill" class="pill sandbox">SANDBOX MODE</span>
+    <button class="sm" style="background:#1f2937;color:#fff;border-color:#374151" onclick="togglePlans()">Plans &amp; Billing</button>
+  </div>
+</header>
+
+<main class="container">
+  <div id="authAlert" class="hidden" style="margin-bottom:14px;padding:12px 16px;border-radius:10px;background:#fff5ea;border:1px solid #f59e0b;color:#78350f;font-size:13px"></div>
+
+  <!-- OPERATIONAL KPI METRICS (no pricing labels for clean App Store screenshots) -->
+  <section class="grid-top">
+    <div class="card metric">
+      <label>Active Campaigns</label>
+      <strong id="mCampaigns">0</strong>
+      <small>Private creator gift links</small>
+    </div>
+    <div class="card metric">
+      <label>Pending Approval</label>
+      <strong id="mPending">0</strong>
+      <small>Ready for 1-click Draft Order</small>
+    </div>
+    <div class="card metric">
+      <label>Gifts Approved (Month)</label>
+      <strong id="mGifts">0</strong>
+      <small id="mQuotaSub">Monthly allowance tracking</small>
+    </div>
+    <div class="card metric">
+      <label>Creator Posts Logged</label>
+      <strong id="mPosted">0</strong>
+      <small>Tracked IG / TikTok / YouTube</small>
+    </div>
+  </section>
+
+  <!-- PLANS DRAWER (collapsible) -->
+  <section class="card section hidden" id="plansSection">
+    <div class="section-h">
+      <div>
+        <h2>Simple Seeding Plans (Shopify Managed Pricing)</h2>
+        <p>7-day free trial on Pro and Scale tiers. Upgrade or downgrade anytime.</p>
+      </div>
+      <button class="sm" onclick="togglePlans()">Close</button>
+    </div>
+    <div class="plans-grid" id="plansGrid"></div>
+  </section>
+
+  <!-- STEP 1: CREATE CAMPAIGN -->
+  <section class="card section">
+    <div class="section-h">
+      <div>
+        <h2>1. Create Influencer Gift Campaign</h2>
+        <p>Pick eligible products, generate a private gift link, and let creators select their size &amp; shipping address.</p>
+      </div>
+      <button class="secondary sm" id="sampleBtn">✨ Create Sample Campaign &amp; Claim</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="field"><label>Campaign Title</label><input type="text" id="campTitle" placeholder="Spring Creator VIP Seeding"></div>
+      <div class="field"><label>Brand Display Name</label><input type="text" id="campBrand" placeholder="Your Brand Name"></div>
+      <div class="field"><label>Max Items / Creator</label><input type="number" id="campMax" min="1" max="5" value="1"></div>
+    </div>
+
+    <div class="field" style="margin-bottom:10px">
+      <label>Welcome Message on Creator Form</label>
+      <input type="text" id="campMsg" value="Choose your favorite item and enter your shipping address below — we'll send your gift right away!">
+    </div>
+
+    <label style="display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">Eligible Catalog Products (leave unchecked to include top catalog items):</label>
+    <div class="variant-picker" id="variantPicker"></div>
+
+    <div class="checks-row">
+      <label><input type="checkbox" id="campApproval" checked> Require merchant approval before creating $0 Draft Order</label>
+      <label><input type="checkbox" id="campUgc" checked> Request UGC content usage rights checkbox</label>
+      <button class="primary" id="createCampBtn" style="margin-left:auto">+ Create Gift Link</button>
+    </div>
+  </section>
+
+  <!-- STEP 2: ACTIVE CAMPAIGNS -->
+  <section class="card section">
+    <div class="section-h">
+      <div>
+        <h2>2. Active Gift Links</h2>
+        <p>Share these private links in DMs or outreach emails — zero leaked 100% coupon codes.</p>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Campaign</th><th>Max Items</th><th>Mode</th><th>Private Creator Form URL</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="campaignsBody">
+          <tr><td colspan="5" style="text-align:center;color:var(--muted)">No campaigns yet — create one above or click "Create Sample Campaign &amp; Claim".</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- STEP 3: CREATOR CLAIMS PIPELINE -->
+  <section class="card section">
+    <div class="section-h">
+      <div>
+        <h2>3. Creator Gift Claims &amp; Seeding Pipeline</h2>
+        <p>Approve incoming creator claims in one click to create a $0 Draft Order in Shopify Orders -&gt; Drafts.</p>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>Creator &amp; Handle</th><th>Campaign</th><th>Selected Item(s)</th><th>Shipping To</th><th>Status</th><th>Draft Order / Post</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="claimsBody">
+          <tr><td colspan="7" style="text-align:center;color:var(--muted)">No creator claims yet — open a Gift Form link above and submit a test gift!</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const CURRENT_SHOP = params.get("shop") || "demo-d2c-studio.myshopify.com";
+let BOOT = null;
+
+const $ = id => document.getElementById(id);
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+function togglePlans() { $("plansSection").classList.toggle("hidden"); }
+
+async function getSessionToken() {
+  if (window.shopify && typeof window.shopify.idToken === "function") {
+    try { return await window.shopify.idToken(); } catch (_) {}
+  }
+  return params.get("id_token") || "";
+}
+
+async function apiFetch(url, options = {}) {
+  const headers = new Headers(options.headers || {});
+  const tok = await getSessionToken();
+  if (tok) headers.set("Authorization", "Bearer " + tok);
+  return fetch(url, { ...options, headers });
+}
+
+async function ensureShopifyTokenExchange() {
+  const idToken = await getSessionToken();
+  if (!idToken) return;
+  try {
+    const res = await apiFetch("/api/auth/token-exchange", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ shop: CURRENT_SHOP, id_token: idToken }),
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const box = $("authAlert");
+      box.textContent = "Shopify connection notice: " + (err.detail || ("HTTP " + res.status));
+      box.classList.remove("hidden");
+    }
+  } catch (e) {
+    console.warn("Jomerx Seed token exchange note:", e);
+  }
+}
+
+async function loadBootstrap() {
+  const res = await apiFetch(`/api/bootstrap?shop=${encodeURIComponent(CURRENT_SHOP)}`);
+  BOOT = await res.json();
+
+  $("shopLabel").textContent = BOOT.shop;
+  $("modePill").className = "pill " + (BOOT.mode === "shopify" ? "live" : "sandbox");
+  $("modePill").textContent = BOOT.mode === "shopify" ? "SHOPIFY LIVE" : "DEMO SANDBOX";
+
+  const camps = BOOT.campaigns || [];
+  const claims = BOOT.claims || [];
+  $("mCampaigns").textContent = camps.length;
+  $("mPending").textContent = claims.filter(c => c.status === "pending").length;
+  $("mGifts").textContent = BOOT.monthly_gift_count || 0;
+  $("mQuotaSub").textContent = `Plan: ${BOOT.plan.name} (${BOOT.monthly_gift_count}/${BOOT.monthly_limit >= 9999 ? '∞' : BOOT.monthly_limit})`;
+  $("mPosted").textContent = claims.filter(c => c.status === "posted").length;
+
+  // Plans cards
+  $("plansGrid").innerHTML = (BOOT.plans || []).map(p => `
+    <div class="plan-card ${p.key === BOOT.plan.key ? 'active' : ''}">
+      <h3 style="margin:0">${p.name}</h3>
+      <div class="plan-price">$${p.price_usd}<span style="font-size:13px;font-weight:500;color:var(--muted)">/mo</span></div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px">
+        Up to <strong>${p.monthly_limit >= 9999 ? 'Unlimited' : p.monthly_limit} gift orders/month</strong><br>
+        ${p.trial_days ? `${p.trial_days}-day free trial` : 'Free starter tier'}
+      </div>
+      <button class="${p.key === BOOT.plan.key ? '' : 'primary'} sm" ${p.key === BOOT.plan.key ? 'disabled' : ''} onclick="choosePlan('${p.key}')">
+        ${p.key === BOOT.plan.key ? 'Current Plan' : `Switch to ${p.name}`}
+      </button>
+    </div>
+  `).join("");
+
+  // Variant picker
+  const cat = BOOT.catalog || [];
+  $("variantPicker").innerHTML = cat.length
+    ? cat.map(v => `
+      <label class="v-item">
+        <input type="checkbox" class="var-cb" value="${v.variant_id}">
+        <span><strong>${v.title}</strong><br><small style="color:var(--muted)">${v.sku || 'No SKU'} · Stock: ${v.inventory_quantity}</small></span>
+      </label>
+    `).join("")
+    : `<div style="color:var(--muted);font-size:12.5px">No products found in store yet — add at least 1 product in Shopify Admin.</div>`;
+
+  // Campaigns table
+  if (camps.length) {
+    $("campaignsBody").innerHTML = camps.map(c => `
+      <tr>
+        <td><strong>${c.title}</strong><div style="font-size:11.5px;color:var(--muted)">${c.allowed_variants.length} eligible product(s)</div></td>
+        <td>${c.max_items}</td>
+        <td><span class="badge ${c.require_approval ? 'pending' : 'draft_created'}">${c.require_approval ? 'Approval Gate' : 'Auto Draft'}</span></td>
+        <td><span class="link-box" title="${c.public_url}">${c.public_url}</span></td>
+        <td style="white-space:nowrap">
+          <button class="sm" onclick="copyLink('${c.public_url}')">Copy Link</button>
+          <a class="btn sm" href="${c.public_url}" target="_blank">Open Form ↗</a>
+          <button class="sm danger" onclick="removeCampaign(${c.id})">Delete</button>
+        </td>
+      </tr>
+    `).join("");
+  } else {
+    $("campaignsBody").innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--muted)">No campaigns yet — create one above or click "Create Sample Campaign &amp; Claim".</td></tr>`;
+  }
+
+  // Claims table
+  if (claims.length) {
+    $("claimsBody").innerHTML = claims.map(cl => {
+      const addr = cl.shipping_address || {};
+      const itemsTxt = (cl.selected_variants || []).map(v => v.title || v.sku).join(", ");
+      const draftCell = cl.draft_order_name
+        ? `<a href="${cl.draft_order_url || '#'}" target="_blank" style="font-weight:700;color:#008060">${cl.draft_order_name} ↗</a>${cl.post_url ? `<br><a href="${cl.post_url}" target="_blank" style="font-size:11.5px">View Post ↗</a>` : ''}`
+        : `<span style="color:var(--muted)">Not created yet</span>`;
+
+      let actionBtns = "";
+      if (cl.status === "pending") {
+        actionBtns = `
+          <button class="primary sm" onclick="approveClaim(${cl.id})">✓ Approve &amp; Create $0 Draft</button>
+          <button class="sm danger" onclick="setClaimStatus(${cl.id}, 'declined')">Decline</button>
+        `;
+      } else if (cl.status === "draft_created") {
+        actionBtns = `<button class="secondary sm" onclick="logPost(${cl.id})">★ Log Post Link</button>`;
+      } else {
+        actionBtns = `<span style="font-size:12px;color:var(--muted)">Completed</span>`;
+      }
+
+      return `
+        <tr>
+          <td>
+            <strong>${cl.creator_name}</strong>
+            <div style="font-size:12px;color:var(--muted)">${cl.platform}: ${cl.social_handle || '—'} · ${cl.creator_email}</div>
+          </td>
+          <td>${cl.campaign_title}</td>
+          <td style="max-width:220px">${itemsTxt || '—'}</td>
+          <td style="font-size:12px">${addr.city || ''}${addr.province ? ', ' + addr.province : ''}<br><span style="color:var(--muted)">${addr.country || ''}</span></td>
+          <td><span class="badge ${cl.status}">${cl.status.replace('_', ' ').toUpperCase()}</span></td>
+          <td>${draftCell}</td>
+          <td style="white-space:nowrap">${actionBtns}</td>
+        </tr>
+      `;
+    }).join("");
+  } else {
+    $("claimsBody").innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted)">No creator claims yet — click "Create Sample Campaign &amp; Claim" above to test!</td></tr>`;
+  }
+}
+
+function copyLink(url) {
+  navigator.clipboard.writeText(url).then(() => toast("Gift link copied to clipboard!"));
+}
+
+async function choosePlan(planKey) {
+  const res = await apiFetch("/api/billing/subscribe", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ shop: CURRENT_SHOP, plan: planKey }),
+  });
+  const raw = await res.text();
+  let data = {};
+  try { data = JSON.parse(raw); } catch (_) { data = { detail: raw }; }
+  if (!res.ok) {
+    const box = $("authAlert");
+    box.textContent = data.detail || "Billing error";
+    box.classList.remove("hidden");
+    toast(data.detail || "Billing error");
+    return;
+  }
+  if (data.confirmationUrl) {
+    window.open(data.confirmationUrl, "_top");
+  } else {
+    toast(`Plan switched to ${planKey.toUpperCase()}!`);
+    await loadBootstrap();
+  }
+}
+
+$("createCampBtn").onclick = async () => {
+  const title = $("campTitle").value.trim() || "Creator VIP Gift Campaign";
+  const selectedIds = [...document.querySelectorAll(".var-cb:checked")].map(el => el.value);
+  const res = await apiFetch("/api/campaigns", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      shop: CURRENT_SHOP,
+      title,
+      brand_name: $("campBrand").value.trim(),
+      welcome_message: $("campMsg").value.trim(),
+      max_items: parseInt($("campMax").value || "1", 10),
+      require_approval: $("campApproval").checked,
+      require_ugc_consent: $("campUgc").checked,
+      variant_ids: selectedIds,
+    }),
+  });
+  if (!res.ok) { toast("Failed to create campaign"); return; }
+  $("campTitle").value = "";
+  toast("Private Gift Campaign created!");
+  await loadBootstrap();
+};
+
+$("sampleBtn").onclick = async () => {
+  const res = await apiFetch(`/api/campaigns/sample?shop=${encodeURIComponent(CURRENT_SHOP)}`, { method: "POST" });
+  if (!res.ok) { toast("Sample creation failed"); return; }
+  toast("Sample Campaign & Creator Claim ready!");
+  await loadBootstrap();
+};
+
+async function removeCampaign(id) {
+  await apiFetch(`/api/campaigns/${id}?shop=${encodeURIComponent(CURRENT_SHOP)}`, { method: "DELETE" });
+  toast("Campaign deleted");
+  await loadBootstrap();
+}
+
+async function approveClaim(claimId) {
+  toast("Creating $0 Shopify Draft Order…");
+  const res = await apiFetch(`/api/claims/${claimId}/approve?shop=${encodeURIComponent(CURRENT_SHOP)}`, { method: "POST" });
+  const raw = await res.text();
+  let data = {};
+  try { data = JSON.parse(raw); } catch (_) { data = { detail: raw }; }
+  if (!res.ok) {
+    const msg = data.detail || "Failed to approve gift";
+    const box = $("authAlert");
+    box.textContent = msg;
+    box.classList.remove("hidden");
+    toast(msg);
+    return;
+  }
+  $("authAlert").classList.add("hidden");
+  toast(`$0 Draft Order ${data.draft_order.name} created in Shopify!`);
+  await loadBootstrap();
+}
+
+async function setClaimStatus(claimId, status, postUrl = null) {
+  await apiFetch(`/api/claims/${claimId}/status`, {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ shop: CURRENT_SHOP, status, post_url: postUrl }),
+  });
+  toast("Claim status updated!");
+  await loadBootstrap();
+}
+
+async function logPost(claimId) {
+  const url = prompt("Paste the creator's Instagram / TikTok / YouTube post URL:");
+  if (!url) return;
+  await setClaimStatus(claimId, "posted", url);
+}
+
+async function initApp() {
+  await ensureShopifyTokenExchange();
+  await loadBootstrap();
+}
+initApp();
+</script>
+</body>
+</html>
